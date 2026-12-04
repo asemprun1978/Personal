@@ -4,19 +4,21 @@
 <marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,1 L8,4 L0,7 z" fill="#c0392b"/></marker>
 <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="1"/></pattern>
 </defs>
-<text x="30" y="32" font-size="20" font-weight="bold">Vanity flotante 45" x 18" x 16" - 2 puertas (escala 1" = 12 px)</text>
-<text x="30" y="52" fill="#555">Supuestos: tableros de 3/4", puertas full overlay, espacio entre puertas 3 mm. Medidas en pulgadas.</text>
+<text x="30" y="32" font-size="20" font-weight="bold">Vanity flotante 45" x 18" x 16" - 2 puertas + perfil Gola superior (escala 1" = 12 px)</text>
+<text x="30" y="52" fill="#555">Supuestos: tableros de 3/4", perfil Gola de 30 mm (1 3/16") como ejemplo, 3 mm entre puertas. Medidas en pulgadas.</text>
 
 <!-- FRONTAL -->
 <text x="60" y="88" font-weight="bold">VISTA FRONTAL</text>
 <g transform="translate(60,100)">
 <rect x="0" y="0" width="540" height="192" fill="#f3e5cf" stroke="#333" stroke-width="2"/>
-<rect x="0.7" y="0.75" width="268.5" height="190.5" fill="#e8d2ad" stroke="#333"/>
-<rect x="270.8" y="0.75" width="268.5" height="190.5" fill="#e8d2ad" stroke="#333"/>
-<line x1="250" y1="70" x2="250" y2="122" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-<line x1="290" y1="70" x2="290" y2="122" stroke="#333" stroke-width="4" stroke-linecap="round"/>
-<text x="134" y="100" text-anchor="middle">Puerta</text><text x="134" y="116" text-anchor="middle">22 3/8" x 15 7/8"</text>
-<text x="406" y="100" text-anchor="middle">Puerta</text><text x="406" y="116" text-anchor="middle">22 3/8" x 15 7/8"</text>
+<rect x="0.7" y="15.5" width="268.5" height="176.25" fill="#e8d2ad" stroke="#333"/>
+<rect x="270.8" y="15.5" width="268.5" height="176.25" fill="#e8d2ad" stroke="#333"/>
+<rect x="0" y="0" width="540" height="14.2" fill="#9aa3ab" stroke="#333"/>
+<line x1="0" y1="10" x2="540" y2="10" stroke="#333" stroke-width="1"/>
+<text x="270" y="-1" text-anchor="middle" font-size="10" fill="#555" transform="translate(0,0)"></text>
+<text x="270" y="11" text-anchor="middle" font-size="9" fill="#222">PERFIL GOLA 45" (1143 mm)</text>
+<text x="134" y="105" text-anchor="middle">Puerta</text><text x="134" y="121" text-anchor="middle">22 3/8" x 14 11/16"</text>
+<text x="406" y="105" text-anchor="middle">Puerta</text><text x="406" y="121" text-anchor="middle">22 3/8" x 14 11/16"</text>
 <line x1="0" y1="-14" x2="540" y2="-14" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="270" y="-20" text-anchor="middle" fill="#c0392b">45"</text>
 <line x1="-16" y1="0" x2="-16" y2="192" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
@@ -35,8 +37,10 @@
 <rect x="9" y="9" width="36" height="9" fill="#e8d2ad" stroke="#333"/>
 <rect x="180" y="9" width="36" height="9" fill="#e8d2ad" stroke="#333"/>
 <rect x="190" y="18" width="26" height="9" fill="#d9b77e" stroke="#333"/>
-<rect x="0" y="0" width="9" height="192" fill="#c9a46a" stroke="#333"/>
-<text x="4" y="212" fill="#555" font-size="10">puerta 3/4"</text>
+<rect x="0" y="15.5" width="9" height="176.25" fill="#c9a46a" stroke="#333"/>
+<path d="M0,0 H22 V14 H12 V8 H4 V14 H0 Z" fill="#9aa3ab" stroke="#333"/>
+<text x="26" y="12" font-size="10" fill="#444">perfil Gola</text>
+<text x="4" y="212" fill="#555" font-size="10">puerta 3/4" (14 11/16")</text>
 <rect x="60" y="30" width="110" height="153" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
 <text x="115" y="100" text-anchor="middle" fill="#2980b9">zona sifon / lineas</text>
 <text x="115" y="116" text-anchor="middle" fill="#2980b9">de agua (ver abajo)</text>
@@ -53,7 +57,7 @@
 <rect x="0" y="9" width="9" height="198" fill="#e8d2ad" stroke="#333"/>
 <rect x="531" y="9" width="9" height="198" fill="#e8d2ad" stroke="#333"/>
 <rect x="9" y="9" width="522" height="36" fill="#e8d2ad" stroke="#333"/>
-<text x="270" y="31" text-anchor="middle">travesano frontal 3"</text>
+<text x="270" y="31" text-anchor="middle">travesano frontal 3" (soporta perfil Gola)</text>
 <rect x="9" y="171" width="522" height="36" fill="#e8d2ad" stroke="#333"/>
 <text x="270" y="193" text-anchor="middle">travesano trasero 3" (abierto abajo si hay plomeria)</text>
 <line x1="270" y1="45" x2="270" y2="171" stroke="#888" stroke-dasharray="6 4"/>
@@ -71,8 +75,8 @@
 <text y="24">1. Abierto atras o con piso recortado para el sifon.</text>
 <text y="44">2. Divisor central: si lo pones, las 2 puertas cierran</text><text y="58" fill="#555">sobre el, mas rigido pero vano de 22" en vez de 43".</text>
 <text y="80">3. Estante: con 16" casi no cabe; mejor ninguno.</text>
-<text y="102">4. Puertas: 15 7/8" full overlay, o 15 1/2" con aire.</text>
-<text y="124">5. Gaveta superior corta (U) en vez de puertas, si</text><text y="138" fill="#555">el lavamanos deja espacio.</text>
+<text y="102">4. Alto de puerta = 16" - perfil - 3 mm (cambia si</text><text y="116" fill="#555">el perfil mide 35 o 40 mm).</text>
+<text y="138">5. Gola: dedos entran bajo el perfil, sin tiradores.</text>
 <text y="160">6. Anclaje: riel 3/4" x 3" a 45" en studs, o</text><text y="174" fill="#555">herraje flotante de acero.</text>
 <text y="196">7. Top: voladizo de 1" al frente y laterales.</text>
 </g>
