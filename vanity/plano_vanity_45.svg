@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" font-family="Arial, sans-serif" font-size="12">
-<rect width="1000" height="720" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 980" font-family="Arial, sans-serif" font-size="12">
+<rect width="1000" height="980" fill="#fff"/>
 <defs>
 <marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,1 L8,4 L0,7 z" fill="#c0392b"/></marker>
 <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="1"/></pattern>
@@ -83,5 +83,92 @@
 <text y="96">3. Gola entre costados (38 1/2"): extremos ocultos,</text><text y="110" fill="#555">sin tapas. Confirma que es asi.</text>
 <text y="132">4. Divisor central opcional: puertas cierran sobre</text><text y="146" fill="#555">el, vano de 19" en vez de 38".</text>
 <text y="168">5. Anclaje: riel 3/4" x 3" en studs o herraje</text><text y="182" fill="#555">flotante de acero; el tope pesa, refuerza.</text>
+</g>
+<g transform="translate(30,672)" font-size="12">
+<text font-weight="bold" font-size="15">DESPIECE (medidas de corte, tableros de 3/4", sin fondo por plomeria)</text>
+<rect x="0" y="12" width="940" height="22" fill="#eee"/>
+<text x="8" y="28" font-weight="bold">Pieza</text>
+<text x="230" y="28" font-weight="bold">Cant.</text>
+<text x="280" y="28" font-weight="bold">Largo/Alto (pulg)</text>
+<text x="370" y="28" font-weight="bold">mm</text>
+<text x="450" y="28" font-weight="bold">Ancho (pulg)</text>
+<text x="540" y="28" font-weight="bold">mm</text>
+<text x="640" y="28" font-weight="bold">Nota</text>
+<text x="8" y="52">Costado</text>
+<text x="230" y="52">2</text>
+<text x="280" y="52">18"</text>
+<text x="370" y="52">457.2</text>
+<text x="450" y="52">17 1/4"</text>
+<text x="540" y="52">438.2</text>
+<text x="640" y="52">Tablero 3/4"; canto al frente</text>
+<rect x="0" y="58" width="940" height="22" fill="#f8f8f8"/>
+<text x="8" y="74">Piso</text>
+<text x="230" y="74">1</text>
+<text x="280" y="74">38 1/2"</text>
+<text x="370" y="74">977.9</text>
+<text x="450" y="74">17 1/4"</text>
+<text x="540" y="74">438.2</text>
+<text x="640" y="74">Tablero 3/4"; recorte plomeria si aplica</text>
+<text x="8" y="96">Travesano frontal</text>
+<text x="230" y="96">1</text>
+<text x="280" y="96">38 1/2"</text>
+<text x="370" y="96">977.9</text>
+<text x="450" y="96">3"</text>
+<text x="540" y="96">76.2</text>
+<text x="640" y="96">Tablero 3/4"; soporta Gola y tope</text>
+<rect x="0" y="102" width="940" height="22" fill="#f8f8f8"/>
+<text x="8" y="118">Travesano trasero</text>
+<text x="230" y="118">1</text>
+<text x="280" y="118">38 1/2"</text>
+<text x="370" y="118">977.9</text>
+<text x="450" y="118">3"</text>
+<text x="540" y="118">76.2</text>
+<text x="640" y="118">Tablero 3/4"</text>
+<text x="8" y="140">Riel de caja (corte 45)</text>
+<text x="230" y="140">1</text>
+<text x="280" y="140">38 1/2"</text>
+<text x="370" y="140">977.9</text>
+<text x="450" y="140">3"</text>
+<text x="540" y="140">76.2</text>
+<text x="640" y="140">Tablero 3/4"; atras de la caja</text>
+<rect x="0" y="146" width="940" height="22" fill="#f8f8f8"/>
+<text x="8" y="162">Riel de pared (corte 45)</text>
+<text x="230" y="162">1</text>
+<text x="280" y="162">38 1/2"</text>
+<text x="370" y="162">977.9</text>
+<text x="450" y="162">3"</text>
+<text x="540" y="162">76.2</text>
+<text x="640" y="162">Tablero 3/4"; a studs</text>
+<text x="8" y="184">Puerta</text>
+<text x="230" y="184">2</text>
+<text x="280" y="184">16 1/2"</text>
+<text x="370" y="184">419.1</text>
+<text x="450" y="184">19 7/8"</text>
+<text x="540" y="184">505.0</text>
+<text x="640" y="184">Medida final con canto; 3 mm de luz</text>
+<line x1="0" y1="192" x2="940" y2="192" stroke="#999"/>
+<text x="8" y="210">Perfil Gola</text>
+<text x="230" y="210">1</text>
+<text x="280" y="210">38 1/2"</text>
+<text x="370" y="210">977.9</text>
+<text x="450" y="210">-</text>
+<text x="540" y="210">-</text>
+<text x="640" y="210">El de tus cocinas; entre costados</text>
+<text x="8" y="232">Bisagras</text>
+<text x="230" y="232">4</text>
+<text x="280" y="232">-</text>
+<text x="370" y="232">-</text>
+<text x="450" y="232">-</text>
+<text x="540" y="232">-</text>
+<text x="640" y="232">2 por puerta; las de tus cocinas</text>
+<text x="8" y="254">Tope integrado (proveedor)</text>
+<text x="230" y="254">1</text>
+<text x="280" y="254">40" x 19" x 3/4"</text>
+<text x="370" y="254"></text>
+<text x="450" y="254"></text>
+<text x="540" y="254"></text>
+<text x="640" y="254">1" voladizo al frente; a ras lados y atras</text>
+<text x="8" y="282" font-weight="bold">Total: 9 piezas de tablero (2 costados, 1 piso, 2 travesanos, 2 rieles, 2 puertas) = aprox. 16.7 pies2 (2,403 pulg2), sin merma.</text>
+<text x="8" y="300" fill="#555">Total puertas: 2. Frentes de gaveta: 0. La profundidad de 18" incluye el espesor de la puerta (costado y piso = 17 1/4").</text>
 </g>
 </svg>
