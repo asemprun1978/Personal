@@ -4,8 +4,8 @@
 <marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,1 L8,4 L0,7 z" fill="#c0392b"/></marker>
 <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="1"/></pattern>
 </defs>
-<text x="30" y="30" font-size="20" font-weight="bold">Vanity flotante 40" x 18" x 18" - 2 puertas + Gola superior + tope integrado</text>
-<text x="30" y="50" fill="#555">Escala 1" = 12 px. Supuestos: tableros de 3/4", 18" de alto = caja sin el tope, Gola igual al de tus cocinas, 3 mm entre puertas.</text>
+<text x="30" y="30" font-size="20" font-weight="bold">Vanity flotante 40" x 18" x 18" - 2 puertas + Gola entre costados + tope 19" integrado</text>
+<text x="30" y="50" fill="#555">Escala 1" = 12 px. Supuestos: tableros de 3/4", tope de 19" de fondo (1" al frente, a ras en lados y atras), Gola igual al de tus cocinas, 3 mm entre puertas.</text>
 
 <!-- FRONTAL -->
 <text x="60" y="84" font-weight="bold">VISTA FRONTAL</text>
@@ -15,9 +15,10 @@
 <rect x="0" y="0" width="480" height="216" fill="#f3e5cf" stroke="#333" stroke-width="2"/>
 <rect x="0.7" y="18" width="238.5" height="198" fill="#e8d2ad" stroke="#333"/>
 <rect x="240.8" y="18" width="238.5" height="198" fill="#e8d2ad" stroke="#333"/>
-<rect x="0" y="0" width="480" height="16.6" fill="#9aa3ab" stroke="#333"/>
-<line x1="0" y1="12" x2="480" y2="12" stroke="#333"/>
-<text x="240" y="10" text-anchor="middle" font-size="9" fill="#222">PERFIL GOLA 40" (1016 mm) - de lado a lado</text>
+<rect x="0" y="0" width="9" height="16.6" fill="#c9a46a" stroke="#333"/><rect x="471" y="0" width="9" height="16.6" fill="#c9a46a" stroke="#333"/>
+<rect x="9" y="0" width="462" height="16.6" fill="#9aa3ab" stroke="#333"/>
+<line x1="9" y1="12" x2="471" y2="12" stroke="#333"/>
+<text x="240" y="10" text-anchor="middle" font-size="9" fill="#222">PERFIL GOLA 38 1/2" (978 mm) entre costados</text>
 <text x="120" y="120" text-anchor="middle">Puerta</text><text x="120" y="136" text-anchor="middle">19 7/8" x 16 1/2"</text>
 <text x="360" y="120" text-anchor="middle">Puerta</text><text x="360" y="136" text-anchor="middle">19 7/8" x 16 1/2"</text>
 <line x1="0" y1="-26" x2="480" y2="-26" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
@@ -32,7 +33,8 @@
 <g transform="translate(700,110)">
 <rect x="226" y="-10" width="10" height="236" fill="url(#h)" stroke="#888"/>
 <text x="231" y="244" text-anchor="middle" fill="#555">pared</text>
-<rect x="0" y="-9" width="216" height="9" fill="#e5e5e5" stroke="#333"/>
+<rect x="-12" y="-9" width="228" height="9" fill="#e5e5e5" stroke="#333"/>
+<text x="-12" y="-14" font-size="9" fill="#555">tope 19" (1" voladizo)</text>
 <path d="M30,0 Q30,66 66,66 H150 Q186,66 186,0" fill="#dde6ee" stroke="#2980b9" stroke-dasharray="5 3"/>
 <text x="108" y="38" text-anchor="middle" fill="#2980b9" font-size="10">cubeta integrada (a confirmar)</text>
 <rect x="0" y="0" width="216" height="216" fill="none" stroke="#999" stroke-dasharray="4 3"/>
@@ -47,8 +49,10 @@
 <rect x="70" y="76" width="100" height="130" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
 <text x="120" y="140" text-anchor="middle" fill="#2980b9">sifon / lineas</text>
 <text x="120" y="156" text-anchor="middle" fill="#2980b9">de agua</text>
-<line x1="0" y1="-26" x2="216" y2="-26" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="108" y="-32" text-anchor="middle" fill="#c0392b">18"</text>
+<line x1="0" y1="-30" x2="216" y2="-30" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="108" y="-34" text-anchor="middle" fill="#c0392b">caja 18"</text>
+<line x1="-12" y1="-48" x2="216" y2="-48" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="108" y="-52" text-anchor="middle" fill="#c0392b">tope 19"</text>
 </g>
 
 <!-- PLANTA -->
@@ -56,10 +60,10 @@
 <g transform="translate(60,406)">
 <rect x="0" y="0" width="480" height="216" fill="none" stroke="#999" stroke-dasharray="4 3"/>
 <rect x="9" y="9" width="462" height="36" fill="#e8d2ad" stroke="#333"/>
-<text x="240" y="31" text-anchor="middle">travesano frontal 3" (sostiene el Gola)</text>
-<rect x="0" y="0" width="480" height="9" fill="#9aa3ab" stroke="#333"/>
-<rect x="0" y="9" width="9" height="198" fill="#e8d2ad" stroke="#333"/>
-<rect x="471" y="9" width="9" height="198" fill="#e8d2ad" stroke="#333"/>
+<text x="240" y="31" text-anchor="middle">travesano frontal 3" (Gola 38 1/2" entre costados)</text>
+<rect x="9" y="0" width="462" height="9" fill="#9aa3ab" stroke="#333"/>
+<rect x="0" y="0" width="9" height="207" fill="#e8d2ad" stroke="#333"/>
+<rect x="471" y="0" width="9" height="207" fill="#e8d2ad" stroke="#333"/>
 <rect x="9" y="171" width="462" height="36" fill="#e8d2ad" stroke="#333"/>
 <text x="240" y="193" text-anchor="middle">travesano trasero 3"</text>
 <rect x="108" y="56" width="264" height="116" rx="14" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
@@ -75,8 +79,8 @@
 <g transform="translate(640,406)">
 <text font-weight="bold">COSAS A DEFINIR</text>
 <text y="24">1. Cubeta: dame ancho, fondo y donde cae el</text><text y="38" fill="#555">drenaje; los travesanos se abren segun eso.</text>
-<text y="60">2. Tope: espesor, voladizo al frente y si lleva</text><text y="74" fill="#555">salpicadero. Aqui los 18" son solo la caja.</text>
-<text y="96">3. Gola de lado a lado: los extremos del perfil</text><text y="110" fill="#555">quedan a la vista; usa tapas o igual que tus cocinas.</text>
+<text y="60">2. Tope 40" x 19": confirma espesor y si lleva</text><text y="74" fill="#555">salpicadero (a ras en lados y atras).</text>
+<text y="96">3. Gola entre costados (38 1/2"): extremos ocultos,</text><text y="110" fill="#555">sin tapas. Confirma que es asi.</text>
 <text y="132">4. Divisor central opcional: puertas cierran sobre</text><text y="146" fill="#555">el, vano de 19" en vez de 38".</text>
 <text y="168">5. Anclaje: riel 3/4" x 3" en studs o herraje</text><text y="182" fill="#555">flotante de acero; el tope pesa, refuerza.</text>
 </g>
