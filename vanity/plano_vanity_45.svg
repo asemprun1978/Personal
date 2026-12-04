@@ -4,80 +4,80 @@
 <marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,1 L8,4 L0,7 z" fill="#c0392b"/></marker>
 <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="1"/></pattern>
 </defs>
-<text x="30" y="32" font-size="20" font-weight="bold">Vanity flotante 40" x 18" x 16" - 2 puertas + perfil Gola superior (escala 1" = 12 px)</text>
-<text x="30" y="52" fill="#555">Supuestos: tableros de 3/4", perfil Gola igual al de tus cocinas bajas (puerta = alto - 1 1/2"), 3 mm entre puertas. Medidas en pulgadas.</text>
+<text x="30" y="30" font-size="20" font-weight="bold">Vanity flotante 40" x 18" x 18" - 2 puertas + Gola superior + tope integrado</text>
+<text x="30" y="50" fill="#555">Escala 1" = 12 px. Supuestos: tableros de 3/4", 18" de alto = caja sin el tope, Gola igual al de tus cocinas, 3 mm entre puertas.</text>
 
 <!-- FRONTAL -->
-<text x="60" y="88" font-weight="bold">VISTA FRONTAL</text>
-<g transform="translate(60,100)">
-<rect x="0" y="0" width="480" height="192" fill="#f3e5cf" stroke="#333" stroke-width="2"/>
-<rect x="0.7" y="17.5" width="238.5" height="174" fill="#e8d2ad" stroke="#333"/>
-<rect x="240.8" y="17.5" width="238.5" height="174" fill="#e8d2ad" stroke="#333"/>
+<text x="60" y="84" font-weight="bold">VISTA FRONTAL</text>
+<g transform="translate(60,110)">
+<rect x="0" y="-9" width="480" height="9" fill="#e5e5e5" stroke="#333"/>
+<text x="240" y="-1.5" text-anchor="middle" font-size="8" fill="#444">tope integrado (porcelanato / piedra)</text>
+<rect x="0" y="0" width="480" height="216" fill="#f3e5cf" stroke="#333" stroke-width="2"/>
+<rect x="0.7" y="18" width="238.5" height="198" fill="#e8d2ad" stroke="#333"/>
+<rect x="240.8" y="18" width="238.5" height="198" fill="#e8d2ad" stroke="#333"/>
 <rect x="0" y="0" width="480" height="16.6" fill="#9aa3ab" stroke="#333"/>
-<line x1="0" y1="12" x2="480" y2="12" stroke="#333" stroke-width="1"/>
-<text x="240" y="-1" text-anchor="middle" font-size="10" fill="#555" transform="translate(0,0)"></text>
-<text x="240" y="10" text-anchor="middle" font-size="9" fill="#222">PERFIL GOLA 40" (1016 mm)</text>
-<text x="120" y="105" text-anchor="middle">Puerta</text><text x="120" y="121" text-anchor="middle">19 7/8" x 14 1/2"</text>
-<text x="360" y="105" text-anchor="middle">Puerta</text><text x="360" y="121" text-anchor="middle">19 7/8" x 14 1/2"</text>
-<line x1="0" y1="-14" x2="480" y2="-14" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="240" y="-20" text-anchor="middle" fill="#c0392b">40"</text>
-<line x1="-16" y1="0" x2="-16" y2="192" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="-22" y="100" text-anchor="end" fill="#c0392b">16"</text>
-<text x="240" y="214" text-anchor="middle" fill="#555">Flotante: altura de piso a definir (normalmente 20"-24" al fondo del vanity)</text>
+<line x1="0" y1="12" x2="480" y2="12" stroke="#333"/>
+<text x="240" y="10" text-anchor="middle" font-size="9" fill="#222">PERFIL GOLA 40" (1016 mm) - de lado a lado</text>
+<text x="120" y="120" text-anchor="middle">Puerta</text><text x="120" y="136" text-anchor="middle">19 7/8" x 16 1/2"</text>
+<text x="360" y="120" text-anchor="middle">Puerta</text><text x="360" y="136" text-anchor="middle">19 7/8" x 16 1/2"</text>
+<line x1="0" y1="-26" x2="480" y2="-26" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="240" y="-32" text-anchor="middle" fill="#c0392b">40"</text>
+<line x1="-16" y1="0" x2="-16" y2="216" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="-22" y="112" text-anchor="end" fill="#c0392b">18"</text>
+<text x="240" y="238" text-anchor="middle" fill="#555">Flotante: altura de instalacion a definir</text>
 </g>
 
 <!-- LATERAL -->
-<text x="700" y="88" font-weight="bold">CORTE LATERAL</text>
-<g transform="translate(700,100)">
-<rect x="226" y="-10" width="10" height="212" fill="url(#h)" stroke="#888"/>
-<text x="231" y="220" text-anchor="middle" fill="#555">pared</text>
-<rect x="0" y="0" width="216" height="192" fill="none" stroke="#999" stroke-dasharray="4 3"/>
-<rect x="9" y="0" width="207" height="9" fill="#e8d2ad" stroke="#333"/>
-<rect x="9" y="183" width="207" height="9" fill="#e8d2ad" stroke="#333"/>
-<rect x="9" y="9" width="36" height="9" fill="#e8d2ad" stroke="#333"/>
-<rect x="180" y="9" width="36" height="9" fill="#e8d2ad" stroke="#333"/>
-<rect x="190" y="18" width="26" height="9" fill="#d9b77e" stroke="#333"/>
-<rect x="0" y="17.5" width="9" height="174" fill="#c9a46a" stroke="#333"/>
+<text x="700" y="84" font-weight="bold">CORTE LATERAL</text>
+<g transform="translate(700,110)">
+<rect x="226" y="-10" width="10" height="236" fill="url(#h)" stroke="#888"/>
+<text x="231" y="244" text-anchor="middle" fill="#555">pared</text>
+<rect x="0" y="-9" width="216" height="9" fill="#e5e5e5" stroke="#333"/>
+<path d="M30,0 Q30,66 66,66 H150 Q186,66 186,0" fill="#dde6ee" stroke="#2980b9" stroke-dasharray="5 3"/>
+<text x="108" y="38" text-anchor="middle" fill="#2980b9" font-size="10">cubeta integrada (a confirmar)</text>
+<rect x="0" y="0" width="216" height="216" fill="none" stroke="#999" stroke-dasharray="4 3"/>
+<rect x="9" y="207" width="207" height="9" fill="#e8d2ad" stroke="#333"/>
+<rect x="9" y="0" width="36" height="9" fill="#e8d2ad" stroke="#333"/>
+<rect x="180" y="0" width="36" height="9" fill="#e8d2ad" stroke="#333"/>
+<rect x="190" y="9" width="26" height="9" fill="#d9b77e" stroke="#333"/>
+<rect x="0" y="18" width="9" height="198" fill="#c9a46a" stroke="#333"/>
 <path d="M0,0 H22 V16.6 H12 V9 H4 V16.6 H0 Z" fill="#9aa3ab" stroke="#333"/>
 <text x="26" y="12" font-size="10" fill="#444">perfil Gola</text>
-<text x="4" y="212" fill="#555" font-size="10">puerta 3/4" (14 1/2")</text>
-<rect x="60" y="30" width="110" height="153" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
-<text x="115" y="100" text-anchor="middle" fill="#2980b9">zona sifon / lineas</text>
-<text x="115" y="116" text-anchor="middle" fill="#2980b9">de agua (ver abajo)</text>
-<line x1="0" y1="-14" x2="216" y2="-14" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="108" y="-20" text-anchor="middle" fill="#c0392b">18"</text>
-<text x="108" y="-34" text-anchor="middle" fill="#555" font-size="10">travesano 3" delantero / trasero + riel de pared</text>
+<text x="4" y="234" fill="#555" font-size="10">puerta 3/4" (16 1/2")</text>
+<rect x="70" y="76" width="100" height="130" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
+<text x="120" y="140" text-anchor="middle" fill="#2980b9">sifon / lineas</text>
+<text x="120" y="156" text-anchor="middle" fill="#2980b9">de agua</text>
+<line x1="0" y1="-26" x2="216" y2="-26" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="108" y="-32" text-anchor="middle" fill="#c0392b">18"</text>
 </g>
 
 <!-- PLANTA -->
-<text x="60" y="352" font-weight="bold">PLANTA (sin top, vista desde arriba)</text>
-<g transform="translate(60,364)">
+<text x="60" y="394" font-weight="bold">PLANTA (sin tope, vista desde arriba)</text>
+<g transform="translate(60,406)">
 <rect x="0" y="0" width="480" height="216" fill="none" stroke="#999" stroke-dasharray="4 3"/>
-<rect x="0" y="0" width="480" height="9" fill="#c9a46a" stroke="#333"/>
+<rect x="9" y="9" width="462" height="36" fill="#e8d2ad" stroke="#333"/>
+<text x="240" y="31" text-anchor="middle">travesano frontal 3" (sostiene el Gola)</text>
+<rect x="0" y="0" width="480" height="9" fill="#9aa3ab" stroke="#333"/>
 <rect x="0" y="9" width="9" height="198" fill="#e8d2ad" stroke="#333"/>
 <rect x="471" y="9" width="9" height="198" fill="#e8d2ad" stroke="#333"/>
-<rect x="9" y="9" width="462" height="36" fill="#e8d2ad" stroke="#333"/>
-<text x="240" y="31" text-anchor="middle">travesano frontal 3" (soporta perfil Gola)</text>
 <rect x="9" y="171" width="462" height="36" fill="#e8d2ad" stroke="#333"/>
-<text x="240" y="193" text-anchor="middle">travesano trasero 3" (abierto abajo si hay plomeria)</text>
-<line x1="240" y1="40" x2="240" y2="171" stroke="#888" stroke-dasharray="6 4"/>
-<text x="276" y="70" fill="#888" font-size="10">divisor central opcional</text>
-<circle cx="240" cy="120" r="22" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
-<text x="240" y="124" text-anchor="middle" fill="#2980b9" font-size="10">drenaje</text>
+<text x="240" y="193" text-anchor="middle">travesano trasero 3"</text>
+<rect x="108" y="56" width="264" height="116" rx="14" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
+<text x="240" y="84" text-anchor="middle" fill="#2980b9" font-size="10">cubeta integrada (a confirmar medidas)</text>
+<circle cx="240" cy="118" r="10" fill="none" stroke="#2980b9"/>
+<text x="240" y="142" text-anchor="middle" fill="#2980b9" font-size="10">drenaje</text>
 <line x1="0" y1="232" x2="480" y2="232" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="240" y="248" text-anchor="middle" fill="#c0392b">40"</text>
-<text x="-6" y="108" text-anchor="end" fill="#c0392b">18"</text>
+<text x="-6" y="112" text-anchor="end" fill="#c0392b">18"</text>
 </g>
 
 <!-- NOTAS -->
-<g transform="translate(640,364)">
-<text font-weight="bold">COSAS QUE PUEDES CAMBIAR</text>
-<text y="24">1. Abierto atras o con piso recortado para el sifon.</text>
-<text y="44">2. Divisor central: si lo pones, las 2 puertas cierran</text><text y="58" fill="#555">sobre el, mas rigido pero vano de 22" en vez de 43".</text>
-<text y="80">3. Estante: con 16" casi no cabe; mejor ninguno.</text>
-<text y="102">4. Alto de puerta = 16" - 1 1/2" (misma regla que tus</text><text y="116" fill="#555">cocinas: 31" -> 29 1/2").</text>
-<text y="138">5. Gola: dedos entran bajo el perfil, sin tiradores.</text>
-<text y="160">6. Anclaje: riel 3/4" x 3" a 40" en studs, o</text><text y="174" fill="#555">herraje flotante de acero.</text>
-<text y="196">7. Top: voladizo de 1" al frente y laterales.</text>
+<g transform="translate(640,406)">
+<text font-weight="bold">COSAS A DEFINIR</text>
+<text y="24">1. Cubeta: dame ancho, fondo y donde cae el</text><text y="38" fill="#555">drenaje; los travesanos se abren segun eso.</text>
+<text y="60">2. Tope: espesor, voladizo al frente y si lleva</text><text y="74" fill="#555">salpicadero. Aqui los 18" son solo la caja.</text>
+<text y="96">3. Gola de lado a lado: los extremos del perfil</text><text y="110" fill="#555">quedan a la vista; usa tapas o igual que tus cocinas.</text>
+<text y="132">4. Divisor central opcional: puertas cierran sobre</text><text y="146" fill="#555">el, vano de 19" en vez de 38".</text>
+<text y="168">5. Anclaje: riel 3/4" x 3" en studs o herraje</text><text y="182" fill="#555">flotante de acero; el tope pesa, refuerza.</text>
 </g>
 </svg>
