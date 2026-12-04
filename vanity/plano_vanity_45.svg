@@ -1,34 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1380" font-family="Arial, sans-serif" font-size="12">
-<rect width="1000" height="1380" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1400" font-family="Arial, sans-serif" font-size="12">
+<rect width="1000" height="1400" fill="#fff"/>
 <defs>
 <marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,1 L8,4 L0,7 z" fill="#c0392b"/></marker>
 <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="1"/></pattern>
 </defs>
-<text x="30" y="30" font-size="20" font-weight="bold">Vanity flotante 40" x 18" x 18" - 2 puertas + Gola entre costados + tope 19" integrado</text>
-<text x="30" y="50" fill="#555">Escala 1" = 12 px. Supuestos: tableros de 3/4", tope de 19" de fondo (1" al frente, a ras en lados y atras), Gola igual al de tus cocinas, 3 mm entre puertas.</text>
+<text x="30" y="30" font-size="20" font-weight="bold">Vanity flotante 40" x 18" x 18" - 2 puertas + Gola + sobrecostado izquierdo + tope 19"</text>
+<text x="30" y="50" fill="#555">Escala 1" = 12 px. Tableros de 3/4", tope de 19" de fondo (1" al frente, a ras en lados y atrás), sobrecostado izquierdo de vista pasa 3/4" al frente.</text>
 
-<!-- FRONTAL -->
 <text x="60" y="84" font-weight="bold">VISTA FRONTAL</text>
 <g transform="translate(60,110)">
 <rect x="0" y="-9" width="480" height="9" fill="#e5e5e5" stroke="#333"/>
-<text x="240" y="-1.5" text-anchor="middle" font-size="8" fill="#444">tope integrado (porcelanato / piedra)</text>
+<text x="240" y="-1.5" text-anchor="middle" font-size="8" fill="#444">tope integrado (porcelanato / piedra) 3/4"</text>
 <rect x="0" y="0" width="480" height="216" fill="#f3e5cf" stroke="#333" stroke-width="2"/>
-<rect x="0.7" y="18" width="238.5" height="198" fill="#5f7d62" stroke="#333"/>
-<rect x="240.8" y="18" width="238.5" height="198" fill="#5f7d62" stroke="#333"/>
-<rect x="0" y="0" width="9" height="16.6" fill="#c9a46a" stroke="#333"/><rect x="471" y="0" width="9" height="16.6" fill="#c9a46a" stroke="#333"/>
-<rect x="9" y="0" width="462" height="16.6" fill="#9aa3ab" stroke="#333"/>
-<line x1="9" y1="12" x2="471" y2="12" stroke="#333"/>
-<text x="240" y="10" text-anchor="middle" font-size="9" fill="#222">PERFIL GOLA 38 1/2" (978 mm) entre costados</text>
-<text x="120" y="120" text-anchor="middle" fill="#fff">Puerta verde</text><text x="120" y="136" text-anchor="middle" fill="#fff">19 7/8" x 16 1/2"</text>
-<text x="360" y="120" text-anchor="middle" fill="#fff">Puerta verde</text><text x="360" y="136" text-anchor="middle" fill="#fff">19 7/8" x 16 1/2"</text>
+<rect x="9" y="0" width="9" height="16.6" fill="#c9a46a" stroke="#333"/><rect x="471" y="0" width="9" height="16.6" fill="#c9a46a" stroke="#333"/>
+<rect x="18" y="0" width="453" height="16.6" fill="#9aa3ab" stroke="#333"/>
+<line x1="18" y1="12" x2="471" y2="12" stroke="#333"/>
+<text x="244" y="10" text-anchor="middle" font-size="9" fill="#222">PERFIL GOLA 37 3/4" (959 mm) entre costados</text>
+<rect x="9.7" y="18" width="234" height="198" fill="#5f7d62" stroke="#333"/>
+<rect x="245.3" y="18" width="234" height="198" fill="#5f7d62" stroke="#333"/>
+<rect x="0" y="0" width="9" height="216" fill="#5f7d62" stroke="#333" stroke-width="2"/>
+<text x="127" y="120" text-anchor="middle" fill="#fff">Puerta verde</text><text x="127" y="136" text-anchor="middle" fill="#fff">19 1/2" x 16 1/2"</text>
+<text x="362" y="120" text-anchor="middle" fill="#fff">Puerta verde</text><text x="362" y="136" text-anchor="middle" fill="#fff">19 1/2" x 16 1/2"</text>
+<text x="-4" y="236" font-size="10" fill="#5f7d62">sobrecostado izq. (vista)</text>
 <line x1="0" y1="-26" x2="480" y2="-26" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="240" y="-32" text-anchor="middle" fill="#c0392b">40"</text>
 <line x1="-16" y1="0" x2="-16" y2="216" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="-22" y="112" text-anchor="end" fill="#c0392b">18"</text>
-<text x="240" y="238" text-anchor="middle" fill="#555">Flotante: altura de instalacion a definir</text>
+<text x="240" y="254" text-anchor="middle" fill="#555">Flotante: altura de instalación a definir</text>
 </g>
 
-<!-- LATERAL -->
 <text x="700" y="84" font-weight="bold">CORTE LATERAL</text>
 <g transform="translate(700,110)">
 <rect x="226" y="-10" width="10" height="236" fill="url(#h)" stroke="#888"/>
@@ -47,7 +47,7 @@
 <text x="26" y="12" font-size="10" fill="#444">perfil Gola</text>
 <text x="4" y="234" fill="#555" font-size="10">puerta 3/4" (16 1/2")</text>
 <rect x="70" y="76" width="100" height="130" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
-<text x="120" y="140" text-anchor="middle" fill="#2980b9">sifon / lineas</text>
+<text x="120" y="140" text-anchor="middle" fill="#2980b9">sifón / líneas</text>
 <text x="120" y="156" text-anchor="middle" fill="#2980b9">de agua</text>
 <line x1="0" y1="-30" x2="216" y2="-30" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="108" y="-34" text-anchor="middle" fill="#c0392b">caja 18"</text>
@@ -55,38 +55,39 @@
 <text x="108" y="-52" text-anchor="middle" fill="#c0392b">tope 19"</text>
 </g>
 
-<!-- PLANTA -->
 <text x="60" y="394" font-weight="bold">PLANTA (sin tope, vista desde arriba)</text>
 <g transform="translate(60,406)">
 <rect x="0" y="0" width="480" height="216" fill="none" stroke="#999" stroke-dasharray="4 3"/>
-<rect x="9" y="9" width="462" height="36" fill="#e8d2ad" stroke="#333"/>
-<text x="240" y="31" text-anchor="middle">travesano frontal 3" (Gola 38 1/2" entre costados)</text>
-<rect x="9" y="0" width="462" height="9" fill="#9aa3ab" stroke="#333"/>
-<rect x="0" y="0" width="9" height="207" fill="#e8d2ad" stroke="#333"/>
-<rect x="471" y="0" width="9" height="207" fill="#e8d2ad" stroke="#333"/>
-<rect x="9" y="171" width="462" height="36" fill="#e8d2ad" stroke="#333"/>
-<text x="240" y="193" text-anchor="middle">travesano trasero 3"</text>
-<rect x="108" y="56" width="264" height="116" rx="14" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
-<text x="240" y="84" text-anchor="middle" fill="#2980b9" font-size="10">cubeta integrada (a confirmar medidas)</text>
-<circle cx="240" cy="118" r="10" fill="none" stroke="#2980b9"/>
-<text x="240" y="142" text-anchor="middle" fill="#2980b9" font-size="10">drenaje</text>
+<rect x="18" y="9" width="453" height="36" fill="#e8d2ad" stroke="#333"/>
+<text x="244" y="31" text-anchor="middle">travesaño frontal 3" (Gola 37 3/4" entre costados)</text>
+<rect x="18" y="0" width="453" height="9" fill="#9aa3ab" stroke="#333"/>
+<rect x="9" y="9" width="9" height="207" fill="#e8d2ad" stroke="#333"/>
+<rect x="471" y="9" width="9" height="207" fill="#e8d2ad" stroke="#333"/>
+<rect x="0" y="0" width="9" height="216" fill="#5f7d62" stroke="#333" stroke-width="2"/>
+<text x="-6" y="60" text-anchor="end" font-size="10" fill="#5f7d62">sobrecostado 3/4"</text>
+<text x="-6" y="74" text-anchor="end" font-size="10" fill="#5f7d62">pasa 3/4" al frente</text>
+<rect x="18" y="180" width="453" height="36" fill="#e8d2ad" stroke="#333"/>
+<text x="244" y="202" text-anchor="middle">travesaño trasero 3"</text>
+<rect x="112" y="58" width="264" height="116" rx="14" fill="none" stroke="#2980b9" stroke-dasharray="5 3"/>
+<text x="244" y="84" text-anchor="middle" fill="#2980b9" font-size="10">cubeta integrada (a confirmar medidas)</text>
+<circle cx="244" cy="118" r="10" fill="none" stroke="#2980b9"/>
+<text x="244" y="142" text-anchor="middle" fill="#2980b9" font-size="10">drenaje</text>
 <line x1="0" y1="232" x2="480" y2="232" stroke="#c0392b" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="240" y="248" text-anchor="middle" fill="#c0392b">40"</text>
-<text x="-6" y="112" text-anchor="end" fill="#c0392b">18"</text>
+<text x="494" y="112" fill="#c0392b">18"</text>
 </g>
 
-<!-- NOTAS -->
 <g transform="translate(640,406)">
 <text font-weight="bold">COSAS A DEFINIR</text>
-<text y="24">1. Cubeta: dame ancho, fondo y donde cae el</text><text y="38" fill="#555">drenaje; los travesanos se abren segun eso.</text>
-<text y="60">2. Tope 40" x 19": confirma espesor y si lleva</text><text y="74" fill="#555">salpicadero (a ras en lados y atras).</text>
-<text y="96">3. Gola entre costados (38 1/2"): extremos ocultos,</text><text y="110" fill="#555">sin tapas. Confirma que es asi.</text>
-<text y="132">4. Divisor central opcional: puertas cierran sobre</text><text y="146" fill="#555">el, vano de 19" en vez de 38".</text>
+<text y="24">1. Cubeta: ancho, fondo y dónde cae el drenaje;</text><text y="38" fill="#555">los travesaños se abren según eso.</text>
+<text y="60">2. Sobrecostado izquierdo: ¿del mismo verde que</text><text y="74" fill="#555">las puertas? ¿También lleva el derecho?</text>
+<text y="96">3. Puertas: cubren del sobrecostado al costado</text><text y="110" fill="#555">derecho (39 1/4" en total).</text>
+<text y="132">4. Divisor central opcional: puertas cierran sobre</text><text y="146" fill="#555">él, vano de ~18" en vez de 37 3/4".</text>
 <text y="168">5. Anclaje: riel 3/4" x 3" en studs o herraje</text><text y="182" fill="#555">flotante de acero; el tope pesa, refuerza.</text>
 </g>
+
 <g transform="translate(30,672)" font-size="12">
-<text font-weight="bold" font-size="15">DESPIECE (medidas de corte, tableros de 3/4", sin fondo por plomeria)</text>
-<rect x="0" y="12" width="940" height="22" fill="#eee"/>
+<text font-weight="bold" font-size="15">DESPIECE (medidas de corte, tableros de 3/4", sin fondo por plomería)</text><rect x="0" y="12" width="940" height="22" fill="#eee"/>
 <text x="8" y="28" font-weight="bold">Pieza</text>
 <text x="230" y="28" font-weight="bold">Cant.</text>
 <text x="280" y="28" font-weight="bold">Largo/Alto (pulg)</text>
@@ -94,108 +95,110 @@
 <text x="450" y="28" font-weight="bold">Ancho (pulg)</text>
 <text x="540" y="28" font-weight="bold">mm</text>
 <text x="640" y="28" font-weight="bold">Nota</text>
-<text x="8" y="52">Costado</text>
-<text x="230" y="52">2</text>
+<text x="8" y="52">Sobrecostado izq. (vista)</text>
+<text x="230" y="52">1</text>
 <text x="280" y="52">18"</text>
 <text x="370" y="52">457.2</text>
-<text x="450" y="52">17 1/4"</text>
-<text x="540" y="52">438.2</text>
-<text x="640" y="52">Tablero 3/4"; canto al frente</text>
+<text x="450" y="52">18"</text>
+<text x="540" y="52">457.2</text>
+<text x="640" y="52">Verde Technical Matte; pasa 3/4" al frente</text>
 <rect x="0" y="58" width="940" height="22" fill="#f8f8f8"/>
-<text x="8" y="74">Piso</text>
-<text x="230" y="74">1</text>
-<text x="280" y="74">38 1/2"</text>
-<text x="370" y="74">977.9</text>
+<text x="8" y="74">Costado</text>
+<text x="230" y="74">2</text>
+<text x="280" y="74">18"</text>
+<text x="370" y="74">457.2</text>
 <text x="450" y="74">17 1/4"</text>
 <text x="540" y="74">438.2</text>
-<text x="640" y="74">Tablero 3/4"; recorte plomeria si aplica</text>
-<text x="8" y="96">Travesano frontal</text>
+<text x="640" y="74">Tablero 3/4"; canto al frente</text>
+<text x="8" y="96">Piso</text>
 <text x="230" y="96">1</text>
-<text x="280" y="96">38 1/2"</text>
-<text x="370" y="96">977.9</text>
-<text x="450" y="96">3"</text>
-<text x="540" y="96">76.2</text>
-<text x="640" y="96">Tablero 3/4"; soporta Gola y tope</text>
+<text x="280" y="96">37 3/4"</text>
+<text x="370" y="96">958.9</text>
+<text x="450" y="96">17 1/4"</text>
+<text x="540" y="96">438.2</text>
+<text x="640" y="96">Tablero 3/4"; recorte plomería si aplica</text>
 <rect x="0" y="102" width="940" height="22" fill="#f8f8f8"/>
-<text x="8" y="118">Travesano trasero</text>
+<text x="8" y="118">Travesaño frontal</text>
 <text x="230" y="118">1</text>
-<text x="280" y="118">38 1/2"</text>
-<text x="370" y="118">977.9</text>
+<text x="280" y="118">37 3/4"</text>
+<text x="370" y="118">958.9</text>
 <text x="450" y="118">3"</text>
 <text x="540" y="118">76.2</text>
-<text x="640" y="118">Tablero 3/4"</text>
-<text x="8" y="140">Riel de caja (corte 45)</text>
+<text x="640" y="118">Tablero 3/4"; soporta Gola y tope</text>
+<text x="8" y="140">Travesaño trasero</text>
 <text x="230" y="140">1</text>
-<text x="280" y="140">38 1/2"</text>
-<text x="370" y="140">977.9</text>
+<text x="280" y="140">37 3/4"</text>
+<text x="370" y="140">958.9</text>
 <text x="450" y="140">3"</text>
 <text x="540" y="140">76.2</text>
-<text x="640" y="140">Tablero 3/4"; atras de la caja</text>
+<text x="640" y="140">Tablero 3/4"</text>
 <rect x="0" y="146" width="940" height="22" fill="#f8f8f8"/>
-<text x="8" y="162">Riel de pared (corte 45)</text>
+<text x="8" y="162">Riel de caja (corte 45)</text>
 <text x="230" y="162">1</text>
-<text x="280" y="162">38 1/2"</text>
-<text x="370" y="162">977.9</text>
+<text x="280" y="162">37 3/4"</text>
+<text x="370" y="162">958.9</text>
 <text x="450" y="162">3"</text>
 <text x="540" y="162">76.2</text>
-<text x="640" y="162">Tablero 3/4"; a studs</text>
-<text x="8" y="184">Puerta</text>
-<text x="230" y="184">2</text>
-<text x="280" y="184">16 1/2"</text>
-<text x="370" y="184">419.1</text>
-<text x="450" y="184">19 7/8"</text>
-<text x="540" y="184">505.0</text>
-<text x="640" y="184">Verde Technical Matte; final con canto, luz 3 mm</text>
-<line x1="0" y1="192" x2="940" y2="192" stroke="#999"/>
-<text x="8" y="210">Perfil Gola</text>
-<text x="230" y="210">1</text>
-<text x="280" y="210">38 1/2"</text>
-<text x="370" y="210">977.9</text>
-<text x="450" y="210">-</text>
-<text x="540" y="210">-</text>
-<text x="640" y="210">El de tus cocinas; entre costados</text>
-<text x="8" y="232">Bisagras</text>
-<text x="230" y="232">4</text>
-<text x="280" y="232">-</text>
-<text x="370" y="232">-</text>
+<text x="640" y="162">Tablero 3/4"; atrás de la caja</text>
+<text x="8" y="184">Riel de pared (corte 45)</text>
+<text x="230" y="184">1</text>
+<text x="280" y="184">37 3/4"</text>
+<text x="370" y="184">958.9</text>
+<text x="450" y="184">3"</text>
+<text x="540" y="184">76.2</text>
+<text x="640" y="184">Tablero 3/4"; a studs</text>
+<rect x="0" y="190" width="940" height="22" fill="#f8f8f8"/>
+<text x="8" y="206">Puerta</text>
+<text x="230" y="206">2</text>
+<text x="280" y="206">16 1/2"</text>
+<text x="370" y="206">419.1</text>
+<text x="450" y="206">19 1/2"</text>
+<text x="540" y="206">495.5</text>
+<text x="640" y="206">Verde Technical Matte; final con canto, luz 3 mm</text>
+<line x1="0" y1="214" x2="940" y2="214" stroke="#999"/>
+<text x="8" y="232">Perfil Gola</text>
+<text x="230" y="232">1</text>
+<text x="280" y="232">37 3/4"</text>
+<text x="370" y="232">958.9</text>
 <text x="450" y="232">-</text>
 <text x="540" y="232">-</text>
-<text x="640" y="232">2 por puerta; las de tus cocinas</text>
-<text x="8" y="254">Tope integrado (proveedor)</text>
-<text x="230" y="254">1</text>
-<text x="280" y="254">40" x 19" x 3/4"</text>
-<text x="370" y="254"></text>
-<text x="450" y="254"></text>
-<text x="540" y="254"></text>
-<text x="640" y="254">1" voladizo al frente; a ras lados y atras</text>
-<text x="8" y="282" font-weight="bold">Total: 9 piezas de tablero (2 costados, 1 piso, 2 travesanos, 2 rieles, 2 puertas) = aprox. 16.7 pies2 (2,403 pulg2), sin merma.</text>
-<text x="8" y="300" fill="#555">Total puertas: 2. Frentes de gaveta: 0. La profundidad de 18" incluye el espesor de la puerta (costado y piso = 17 1/4").</text>
-</g>
-<g transform="translate(30,1000)">
-<text font-weight="bold" font-size="15">OPTIMIZACION DE PLANCHAS (4' x 8' = 1220 x 2440 mm, sierra 3 mm)</text>
-<text x="0" y="22" font-weight="bold">Plancha 1: ESTRUCTURA (costados, piso, travesanos, rieles)</text>
-<g transform="translate(0,30) scale(0.19)">
-<rect width="2440" height="1220" fill="#fafafa" stroke="#888" stroke-width="4" stroke-dasharray="14 8"/>
-<rect x="0" y="0" width="977.9" height="438.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="488.95" y="213.1" text-anchor="middle" font-size="46" fill="#222">Piso 38 1/2" x 17 1/4"</text><text x="488.95" y="263.1" text-anchor="middle" font-size="40" fill="#222">977.9 x 438.2</text>
-<rect x="0" y="441.2" width="977.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="488.95" y="493.3" text-anchor="middle" font-size="40" fill="#222">Travesano frontal 38 1/2" x 3"</text>
-<rect x="0" y="520.4" width="977.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="488.95" y="572.5" text-anchor="middle" font-size="40" fill="#222">Travesano trasero 38 1/2" x 3"</text>
-<rect x="0" y="599.6" width="977.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="488.95" y="651.7" text-anchor="middle" font-size="40" fill="#222">Riel de caja 38 1/2" x 3"</text>
-<rect x="0" y="678.8" width="977.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="488.95" y="730.9" text-anchor="middle" font-size="40" fill="#222">Riel de pared 38 1/2" x 3"</text>
-<rect x="1961.9" y="0" width="457.2" height="438.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="2190.5" y="213.1" text-anchor="middle" font-size="46" fill="#222">Costado</text><text x="2190.5" y="263.1" text-anchor="middle" font-size="40" fill="#222">18" x 17 1/4"</text>
-<rect x="1961.9" y="441.2" width="457.2" height="438.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="2190.5" y="654.3" text-anchor="middle" font-size="46" fill="#222">Costado</text><text x="2190.5" y="704.3" text-anchor="middle" font-size="40" fill="#222">18" x 17 1/4"</text>
-<text x="1470" y="620" text-anchor="middle" font-size="52" fill="#888">SOBRANTE</text><text x="1470" y="690" text-anchor="middle" font-size="44" fill="#888">reutilizable 978 x 1220</text>
-<text x="480" y="1090" text-anchor="middle" font-size="44" fill="#888">sobrante 978 x 458</text>
-</g>
-<text x="480" y="22" font-weight="bold">Plancha 2: PUERTAS verde Technical Matte (corte, ya sin canto)</text>
-<g transform="translate(480,30) scale(0.19)">
-<rect width="2440" height="1220" fill="#fafafa" stroke="#888" stroke-width="4" stroke-dasharray="14 8"/>
-<rect x="0" y="0" width="501.0" height="415.1" fill="#5f7d62" stroke="#333" stroke-width="3"/><text x="250.5" y="201.55" text-anchor="middle" font-size="46" fill="#fff">Puerta</text><text x="250.5" y="251.55" text-anchor="middle" font-size="40" fill="#fff">501.0 x 415.1</text>
-<rect x="504" y="0" width="501.0" height="415.1" fill="#5f7d62" stroke="#333" stroke-width="3"/><text x="754.5" y="201.55" text-anchor="middle" font-size="46" fill="#fff">Puerta</text><text x="754.5" y="251.55" text-anchor="middle" font-size="40" fill="#fff">501.0 x 415.1</text>
-<text x="1470" y="760" text-anchor="middle" font-size="52" fill="#888">SOBRANTE</text><text x="1470" y="830" text-anchor="middle" font-size="44" fill="#888">1220 x 2440 menos 2 puertas (86%)</text>
-</g>
-<text x="0" y="285.8" font-weight="bold">Estructura: 8 piezas, 1.127 m2 (12.1 pies2) = 37.9% de 1 plancha. Sobrante grande reutilizable (978 x 1220 mm + 978 x 458 mm).</text>
-<text x="0" y="305.8" font-weight="bold">Puertas: 2 piezas, 0.416 m2 (4.5 pies2) = 14.0% de 1 plancha, aparte porque es otro material/color. Si tu proveedor vende media plancha, puede alcanzar.</text>
-<text x="0" y="325.8" fill="#555">Corte de puertas = medida final menos 4 mm por cada lado largo/corto (canto de 2 mm por borde): 505.0 x 419.1 final -> 501.0 x 415.1.</text>
-<text x="0" y="345.8" fill="#555">Total: 2 planchas (1 estructura + 1 puertas). Supuesto: plancha 1220 x 2440 mm y sin veta direccional; dime si tu plancha es otra medida.</text>
-</g>
-</svg>
+<text x="640" y="232">El de tus cocinas; entre costados</text>
+<text x="8" y="254">Bisagras</text>
+<text x="230" y="254">4</text>
+<text x="280" y="254">-</text>
+<text x="370" y="254">-</text>
+<text x="450" y="254">-</text>
+<text x="540" y="254">-</text>
+<text x="640" y="254">2 por puerta; las de tus cocinas</text>
+<text x="8" y="276">Tope integrado (proveedor)</text>
+<text x="230" y="276">1</text>
+<text x="280" y="276">40" x 19" x 3/4"</text>
+<text x="370" y="276"></text>
+<text x="450" y="276"></text>
+<text x="540" y="276"></text>
+<text x="640" y="276">1" voladizo al frente; a ras lados y atrás</text>
+<text x="8" y="304" font-weight="bold">Total: 10 piezas de tablero (1 sobrecostado, 2 costados, 1 piso, 2 travesaños, 2 rieles, 2 puertas, ver cant.) = aprox. 18.7 pies2 (2,693 pulg2), sin merma.</text>
+<text x="8" y="322" fill="#555">Total puertas: 2. Frentes de gaveta: 0. Ancho total 40" = sobrecostado 3/4" + costado 3/4" + interior 37 3/4" + costado 3/4". Profundidad 18" = costado 17 1/4" + 3/4" de puerta.</text></g>
+<g transform="translate(30,1010)"><text font-weight="bold" font-size="15">OPTIMIZACIÓN DE PLANCHAS (4' x 8' = 1220 x 2440 mm, sierra 3 mm)</text>
+<text x="0" y="22" font-weight="bold">Plancha 1: ESTRUCTURA (costados, piso, travesaños, rieles)</text>
+<g transform="translate(0,30) scale(0.19)"><rect width="2440" height="1220" fill="#fafafa" stroke="#888" stroke-width="4" stroke-dasharray="14 8"/>
+<rect x="0" y="0" width="958.9" height="438.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="479.45" y="213.1" text-anchor="middle" font-size="46" fill="#222">Piso 37 3/4" x 17 1/4"</text><text x="479.45" y="263.1" text-anchor="middle" font-size="40" fill="#222">958.9 x 438.2</text>
+<rect x="0" y="441.2" width="958.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="479.45" y="493.3" text-anchor="middle" font-size="40" fill="#222">Travesaño frontal 37 3/4" x 3"</text>
+<rect x="0" y="520.4" width="958.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="479.45" y="572.5" text-anchor="middle" font-size="40" fill="#222">Travesaño trasero 37 3/4" x 3"</text>
+<rect x="0" y="599.6" width="958.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="479.45" y="651.7" text-anchor="middle" font-size="40" fill="#222">Riel de caja 37 3/4" x 3"</text>
+<rect x="0" y="678.8" width="958.9" height="76.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="479.45" y="730.9" text-anchor="middle" font-size="40" fill="#222">Riel de pared 37 3/4" x 3"</text>
+<rect x="1923.9" y="0" width="457.2" height="438.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="2152.5" y="213.1" text-anchor="middle" font-size="46" fill="#222">Costado</text><text x="2152.5" y="263.1" text-anchor="middle" font-size="40" fill="#222">18" x 17 1/4"</text>
+<rect x="1923.9" y="441.2" width="457.2" height="438.2" fill="#e8d2ad" stroke="#333" stroke-width="3"/><text x="2152.5" y="654.3" text-anchor="middle" font-size="46" fill="#222">Costado</text><text x="2152.5" y="704.3" text-anchor="middle" font-size="40" fill="#222">18" x 17 1/4"</text>
+<text x="1440" y="620" text-anchor="middle" font-size="52" fill="#888">SOBRANTE</text><text x="1440" y="690" text-anchor="middle" font-size="44" fill="#888">reutilizable 959 x 1220</text>
+<text x="480" y="1000" text-anchor="middle" font-size="44" fill="#888">sobrante 959 x 465</text></g>
+<text x="480" y="22" font-weight="bold">Plancha 2: VERDE Technical Matte (puertas + sobrecostado)</text>
+<g transform="translate(480,30) scale(0.19)"><rect width="2440" height="1220" fill="#fafafa" stroke="#888" stroke-width="4" stroke-dasharray="14 8"/>
+<rect x="0" y="0" width="491.5" height="415.1" fill="#5f7d62" stroke="#333" stroke-width="3"/><text x="245.75" y="201.55" text-anchor="middle" font-size="46" fill="#fff">Puerta</text><text x="245.75" y="251.55" text-anchor="middle" font-size="40" fill="#fff">491.5 x 415.1</text>
+<rect x="494.5" y="0" width="491.5" height="415.1" fill="#5f7d62" stroke="#333" stroke-width="3"/><text x="740.25" y="201.55" text-anchor="middle" font-size="46" fill="#fff">Puerta</text><text x="740.25" y="251.55" text-anchor="middle" font-size="40" fill="#fff">491.5 x 415.1</text>
+<rect x="0" y="418.1" width="457.2" height="457.2" fill="#5f7d62" stroke="#333" stroke-width="3"/><text x="228.6" y="640.7" text-anchor="middle" font-size="46" fill="#fff">Sobrecostado</text><text x="228.6" y="690.7" text-anchor="middle" font-size="40" fill="#fff">457.2 x 457.2</text>
+<text x="1620" y="660" text-anchor="middle" font-size="52" fill="#888">SOBRANTE</text><text x="1620" y="730" text-anchor="middle" font-size="44" fill="#888">1220 x 2440 menos 3 piezas (79%)</text></g>
+<text x="0" y="285.8" font-weight="bold">Estructura: 8 piezas, 1.113 m2 (12.0 pies2) = 37.4% de 1 plancha. Sobrantes grandes reutilizables (959 x 1220 mm y 959 x 465 mm).</text>
+<text x="0" y="305.8" font-weight="bold">Verde: 2 puertas + sobrecostado, 0.617 m2 (6.6 pies2) = 20.7% de 1 plancha. Si tu proveedor vende media plancha, puede alcanzar.</text>
+<text x="0" y="325.8" fill="#555">Corte de puertas = medida final menos 4 mm por dimensión (canto de 2 mm por borde): 495.5 x 419.1 final -> 491.5 x 415.1. El sobrecostado se muestra a 457.2 x 457.2 (ver canto).</text>
+<text x="0" y="345.8" fill="#555">Total: 2 planchas (1 estructura + 1 verde). Supuesto: plancha 1220 x 2440 mm, sin veta direccional, sobrecostado del mismo verde de las puertas.</text>
+</g></svg>
