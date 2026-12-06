@@ -18,6 +18,11 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 ## Gola
 - Todos los gabinetes llevan gola (sin jaladeras). Perfil gola se cuenta por metro.
 
+## Espesores y gavetas
+- TODO en 19 mm (3/4"): cajas, frentes, repisas, amarres.
+- Solo 5/8" (15.875 mm): fondos (traseras de gabinete) y respaldos/fondos de gavetas.
+- Gavetas: sistema Metal Box de DTC Majestar. Costados metálicos; de madera solo llevan respaldo y fondo (5/8").
+
 ## Pendiente de confirmar con el usuario
-- Tipo de construcción de la caja (espesor, trasera, piso, amarres). Valores actuales de la app son supuestos.
+- Construcción: piso entre laterales o sobre piso, cantidad y ancho de amarres, trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
 - Esquina ciega y fregadero: valores de la app son supuestos.
