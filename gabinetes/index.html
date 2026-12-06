@@ -141,7 +141,7 @@ function fix(s){
     (s.walls||[]).forEach(w=>(w.base||[]).forEach(c=>{if(c.h===720)c.h=787.4;}));}
   if(s.settings&&!s.settings.v4){Object.assign(s.settings,{t:19,tb:15.875,mbW:42,mbOff:10,backSm:70,backLg:150,v4:1});}
   if(s.settings&&s.settings.rail===80)s.settings.rail=76.2;
-  (s.walls||[]).forEach(w=>['base','upper'].forEach(r=>(w[r]||[]).forEach(c=>{c.type=c.type||'normal';c.vis=c.vis||0;}))); // completa campos faltantes
+  (s.walls||[]).forEach(w=>['base','upper'].forEach(r=>(w[r]||[]).forEach(c=>{c.type=c.type||'normal';c.vis=c.vis||0;if(c.doors>0&&c.drawers>0){c.drawers=0;}}))); // completa campos faltantes
   const d=DEF_SETTINGS(); s.settings=Object.assign(d,s.settings||{}); s.settings.price=Object.assign(d.price,(s.settings||{}).price||{}); return s;
 }
 state=loadLocal();
