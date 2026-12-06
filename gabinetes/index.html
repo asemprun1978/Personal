@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despiece de Gabinetes</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#222;--mut:#6b6b66;--line:#e2ded4;--acc:#b5651d;--acc2:#8a4a12;--ok:#2f7d4f;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#2b2620;color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}
+header .btns{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc2)}
+button.sm{padding:2px 7px;font-size:12px}
+button.del{color:var(--bad)}
+header button{background:#3d362d;color:#fff;border-color:#5a5044}
+header button.pri{background:var(--acc)}
+main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:14px;padding:14px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+details>summary{cursor:pointer;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px}
+.grid2 label{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
+.grid2 input,.grid2 select{padding:4px 6px;border:1px solid var(--line);border-radius:5px;color:var(--ink)}
+.sec{grid-column:1/-1;font-weight:600;font-size:12px;color:var(--acc2);margin-top:6px;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ed td input{width:100%;min-width:0;padding:3px 4px;border:1px solid var(--line);border-radius:4px}
+.ed td input.num{width:46px}
+.ed{table-layout:auto}.edw{overflow-x:auto}
+.ed td{padding:3px 2px}.ed button.sm{padding:1px 4px;margin-right:1px}
+.wallhead{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:6px}
+.wallhead label{font-size:12px;color:var(--mut);display:flex;flex-direction:column}
+.wallhead input{padding:4px 6px;border:1px solid var(--line);border-radius:5px}
+.rowtitle{display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px;font-weight:600}
+.info{font-size:12px;font-weight:400}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border-radius:6px 6px 0 0}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc2)}
+.warn{background:#fff3e0;border:1px solid #f0c27b;border-radius:6px;padding:6px 10px;margin-bottom:8px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:#faf8f3;border:1px solid var(--line);border-radius:8px;padding:8px}
+.kpi b{display:block;font-size:18px}
+.kpi span{font-size:11px;color:var(--mut)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:10px}
+.note{font-size:12px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🪚 Despiece de Gabinetes</h1>
+  <div class="btns">
+    <button id="bCsv" class="pri">⬇ Despiece (CSV)</button>
+    <button id="bRep" class="pri">⬇ Reporte completo (HTML)</button>
+    <button id="bSave">💾 Guardar proyecto</button>
+    <button id="bLoad">📂 Abrir proyecto</button>
+    <button id="bNew">Nuevo</button>
+    <input type="file" id="fLoad" accept=".json,application/json" hidden>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <details>
+        <summary>⚙ Parámetros, materiales y precios</summary>
+        <div class="note" style="margin-top:6px">Los precios son valores de ejemplo: cámbialos por los tuyos. Todo se guarda solo en este navegador.</div>
+        <div class="grid2" id="settings"></div>
+      </details>
+    </div>
+    <div id="editor"></div>
+    <button id="bWall" class="pri">+ Agregar pared</button>
+  </section>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div id="out"></div>
+  </section>
+</main>
+<script>
+"use strict";
+/* ===== util ===== */
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=x=>Math.round(x*10)/10;
+const getp=(o,p)=>p.split('.').reduce((a,k)=>a[k],o);
+const setp=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v;};
+
+/* ===== estado ===== */
+const DEF_SETTINGS=()=>({
+  unit:'mm',currency:'$',
+  t:18,tb:6,groove:8,rail:80,setback:20,gap:3,toe:100,
+  sheetL:2440,sheetW:1220,trim:5,kerf:3,
+  baseH:720,baseD:560,upH:700,upD:320,upBottom:1450,wallH:2400,drawerFront:180,
+  ctop:1,ctopOverhang:30,edgeWaste:10,
+  price:{board:60,front:75,back:20,edge:0.5,hinge:1.5,slide:8,handle:3,leg:0.6,bracket:2,pin:0.05,kit:2,top:80,labor:40,margin:30}
+});
+function newCab(kind,p){
+  const S=state.settings;
+  return Object.assign({id:uid(),name:'',kind,w:600,h:kind==='base'?S.baseH:S.upH,d:kind==='base'?S.baseD:S.upD,doors:1,drawers:0,shelves:1},p||{});
+}
+const PRESETS=[
+ {l:'Bajo 2 puertas 800',kind:'base',w:800,doors:2,drawers:0,shelves:1},
+ {l:'Bajo 1 puerta 450',kind:'base',w:450,doors:1,drawers:0,shelves:1},
+ {l:'Bajo 3 cajones 600',kind:'base',w:600,doors:0,drawers:3,shelves:0},
+ {l:'Bajo 1 cajón + 2 puertas 800',kind:'base',w:800,doors:2,drawers:1,shelves:1},
+ {l:'Alto 2 puertas 800',kind:'upper',w:800,doors:2,drawers:0,shelves:2},
+ {l:'Alto 1 puerta 400',kind:'upper',w:400,doors:1,drawers:0,shelves:2}
+];
+function starter(){
+  state={settings:DEF_SETTINGS(),walls:[]};
+  const w={id:uid(),name:'Pared A',length:3000,base:[],upper:[]};
+  w.base.push(newCab('base',{name:'B1',w:800,doors:2,shelves:1}));
+  w.base.push(newCab('base',{name:'B2',w:600,doors:0,drawers:3,shelves:0}));
+  w.base.push(newCab('base',{name:'B3',w:600,doors:2,drawers:1,shelves:1}));
+  w.upper.push(newCab('upper',{name:'A1',w:800,doors:2,shelves:2}));
+  w.upper.push(newCab('upper',{name:'A2',w:800,doors:2,shelves:2}));
+  state.walls.push(w);
+  return state;
+}
+let state;
+let tab='view', consolidated=false;
+function loadLocal(){try{const j=localStorage.getItem('gab_proj_v1');if(j)return JSON.parse(j);}catch(e){}return null;}
+function saveLocal(){try{localStorage.setItem('gab_proj_v1',JSON.stringify(state));}catch(e){}}
+function fix(s){ // completa campos faltantes
+  const d=DEF_SETTINGS(); s.settings=Object.assign(d,s.settings||{}); s.settings.price=Object.assign(d.price,(s.settings||{}).price||{}); return s;
+}
+state=loadLocal();
+state=state?fix(state):starter();
+
+/* ===== unidades ===== */
+function frac(inch){let w=Math.floor(inch),f=Math.round((inch-w)*16);if(f===16){w++;f=0;}
+  if(f===0)return w+'"';let n=f,d=16;while(n%2===0){n/=2;d/=2;}return (w?w+' ':'')+n+'/'+d+'"';}
+function fmt(mm){return state.settings.unit==='mm'?String(r1(mm)):frac(mm/25.4);}
+function parseLen(s){
+  s=String(s).trim().replace(/["”]/g,'').replace(',','.');
+  if(state.settings.unit==='mm')return parseFloat(s)||0;
+  let tot=0;for(const p of s.split(/\s+/)){if(!p)continue;if(p.includes('/')){const[a,b]=p.split('/');tot+=(parseFloat(a)/parseFloat(b))||0;}else tot+=parseFloat(p)||0;}
+  return tot*25.4;
+}
+const money=n=>state.settings.currency+n.toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ===== cálculo de un gabinete ===== */
+function frontsLayout(c,S){
+  const g=S.gap,Z=c.kind==='base'?c.h-S.toe:c.h,nd=c.doors,nr=c.drawers,k=nr+(nd>0?1:0);
+  let dfH=0,doorH=0;
+  if(nr>0)dfH=nd>0?S.drawerFront:(Z-nr*g)/nr;
+  if(nd>0)doorH=Z-nr*dfH-k*g;
+  return {Z,nd,nr,dfH,doorH,doorW:nd>0?(c.w-nd*g)/nd:0};
+}
+function cabinetPieces(c,S){
+  const t=S.t,tb=S.tb,g=S.gap,gr=S.groove,P=[],W=[];
+  const H={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:1};
+  const add=(part,mat,a,b,qty,edge)=>{if(qty>0&&a>0&&b>0)P.push({part,mat,a:r1(Math.max(a,b)),b:r1(Math.min(a,b)),qty,edge:r1(edge||0)});else if(qty>0)W.push(c.name+': pieza "'+part+'" con medida no válida');};
+  const isBase=c.kind==='base',boxH=isBase?c.h-S.toe:c.h,inner=c.w-2*t;
+  add('Lateral','caja',boxH,c.d,2,boxH);
+  if(isBase){add('Piso','caja',inner,c.d-tb,1,inner);add('Travesaño','caja',inner,S.rail,2,0);add('Zócalo','caja',c.w,S.toe-10,1,c.w);}
+  else{add('Tapa superior','caja',inner,c.d-tb,1,inner);add('Piso','caja',inner,c.d-tb,1,inner);}
+  add('Repisa','caja',inner-2,c.d-tb-S.setback,c.shelves,inner-2);H.pins+=4*c.shelves;
+  const backH=isBase?boxH-t+gr:boxH-2*t+2*gr;
+  add('Trasera','fondo',backH,inner+2*gr,1,0);
+  const f=frontsLayout(c,S);
+  if(f.nd>0&&f.doorH<=0)W.push(c.name+': la altura de puertas es negativa (hay demasiados cajones para el alto).');
+  if(f.nd>0){add('Puerta','frente',f.doorH,f.doorW,f.nd,2*(f.doorH+f.doorW));H.hinges+=f.nd*(f.doorH<=900?2:f.doorH<=1600?3:4);H.handles+=f.nd;}
+  if(f.nr>0){
+    const fw=c.w-g;add('Frente de cajón','frente',f.dfH,fw,f.nr,2*(f.dfH+fw));
+    const slideL=Math.min(600,Math.max(250,Math.floor((c.d-50)/50)*50));
+    const ext=c.w-2*t-26,bh=Math.min(180,Math.max(70,f.dfH-60));
+    add('Cajón: lado','caja',slideL,bh,2*f.nr,slideL);
+    add('Cajón: frente/trasero','caja',ext-2*t,bh,2*f.nr,ext-2*t);
+    add('Cajón: fondo','fondo',ext-2*t+2*gr,slideL-2*t+2*gr,f.nr,0);
+    H.slides+=f.nr;H.handles+=f.nr;
+  }
+  if(isBase)H.legs+=c.w>900?6:4;else H.brackets+=2;
+  return {P,H,W};
+}
+
+/* ===== empaquetado en hojas ===== */
+function pack(pieces,S){
+  const L=S.sheetL-2*S.trim,Wd=S.sheetW-2*S.trim,k=S.kerf;
+  const items=[];let big=[];
+  for(const p of pieces)for(let i=0;i<p.qty;i++){
+    const it={len:p.a,cr:p.b,label:p.cab+' · '+p.part,ci:p.ci};
+    if(it.len>L||it.cr>Wd){big.push(it);continue;}
+    items.push(it);
+  }
+  items.sort((x,y)=>y.cr-x.cr||y.len-x.len);
+  const sheets=[];
+  for(const it of items){
+    let placed=false;
+    for(const sh of sheets){
+      for(const st of sh.strips){
+        if(it.cr<=st.h&&st.used+it.len<=L){it.x=st.used;it.y=st.y;st.used+=it.len+k;sh.items.push(it);placed=true;break;}
+      }
+      if(placed)break;
+      if(sh.y+it.cr<=Wd){const st={y:sh.y,h:it.cr,used:0};sh.strips.push(st);sh.y+=it.cr+k;it.x=0;it.y=st.y;st.used=it.len+k;sh.items.push(it);placed=true;break;}
+    }
+    if(!placed){const st={y:0,h:it.cr,used:it.len+k};const sh={strips:[st],y:it.cr+k,items:[it]};it.x=0;it.y=0;sheets.push(sh);}
+  }
+  const used=items.reduce((a,i)=>a+i.len*i.cr,0);
+  return {sheets,big,util:sheets.length?used/(sheets.length*S.sheetL*S.sheetW):0,area:used};
+}
+
+/* ===== cálculo global ===== */
+let R=null;
+function compute(){
+  const S=state.settings,pr=S.price;
+  const pieces=[],hw={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:0},warns=[];
+  let nCab=0,ci=0,ctopLen=0;
+  for(const w of state.walls){
+    for(const row of ['base','upper']){
+      let sum=0;
+      for(const c of w[row]){
+        nCab++;ci++;sum+=c.w;
+        const r=cabinetPieces(c,S);
+        r.P.forEach(p=>pieces.push(Object.assign(p,{wall:w.name,row,cab:c.name||('#'+nCab),ci})));
+        for(const k in hw)hw[k]+=r.H[k];
+        warns.push(...r.W);
+        if(row==='base')ctopLen+=c.w;
+      }
+      w['_'+row]=sum;
+      if(sum>w.length+0.5)warns.push(w.name+': los gabinetes '+(row==='base'?'bajos':'altos')+' ('+fmt(sum)+') exceden el largo de la pared ('+fmt(w.length)+').');
+    }
+  }
+  const mats={caja:'Tablero de caja',frente:'Tablero de frentes',fondo:'Fondo / trasera'};
+  const packs={};
+  for(const m in mats){packs[m]=pack(pieces.filter(p=>p.mat===m),S);
+    packs[m].big.forEach(b=>warns.push('Pieza más grande que la hoja: '+b.label+' ('+fmt(b.len)+' × '+fmt(b.cr)+')'));}
+  const edgeMm=pieces.reduce((a,p)=>a+p.edge*p.qty,0);
+  const edgeM=edgeMm/1000*(1+S.edgeWaste/100);
+  const lines=[
+    {g:'Tableros',n:'Hojas '+mats.caja+' ('+S.t+' mm)',q:packs.caja.sheets.length,u:'hoja',p:pr.board},
+    {g:'Tableros',n:'Hojas '+mats.frente+' ('+S.t+' mm)',q:packs.frente.sheets.length,u:'hoja',p:pr.front},
+    {g:'Tableros',n:'Hojas '+mats.fondo+' ('+S.tb+' mm)',q:packs.fondo.sheets.length,u:'hoja',p:pr.back},
+    {g:'Cantos',n:'Tapacanto (incl. '+S.edgeWaste+'% merma)',q:r1(edgeM),u:'m',p:pr.edge},
+    {g:'Herrajes',n:'Bisagras',q:hw.hinges,u:'pza',p:pr.hinge},
+    {g:'Herrajes',n:'Correderas (par)',q:hw.slides,u:'par',p:pr.slide},
+    {g:'Herrajes',n:'Jaladeras / tiradores',q:hw.handles,u:'pza',p:pr.handle},
+    {g:'Herrajes',n:'Patas niveladoras',q:hw.legs,u:'pza',p:pr.leg},
+    {g:'Herrajes',n:'Soportes de colgar (altos)',q:hw.brackets,u:'pza',p:pr.bracket},
+    {g:'Herrajes',n:'Pines de repisa',q:hw.pins,u:'pza',p:pr.pin},
+    {g:'Herrajes',n:'Kit de tornillería / minifix por gabinete',q:hw.kits,u:'kit',p:pr.kit}
+  ];
+  let ctopM=0;
+  if(S.ctop&&ctopLen>0){ctopM=r1((ctopLen+S.ctopOverhang)/1000);lines.push({g:'Cubierta',n:'Cubierta / cubierta de cocina',q:ctopM,u:'m lin.',p:pr.top});}
+  lines.push({g:'Mano de obra',n:'Fabricación e instalación por gabinete',q:nCab,u:'gab.',p:pr.labor});
+  lines.forEach(l=>l.t=l.q*l.p);
+  const sub=lines.reduce((a,l)=>a+l.t,0),mg=sub*pr.margin/100;
+  R={pieces,hw,warns,packs,mats,edgeMm,edgeM,lines,sub,mg,total:sub+mg,nCab,ctopM,
+     pcs:pieces.reduce((a,p)=>a+p.qty,0)};
+}
+
+/* ===== editor ===== */
+const SET_SPEC=[
+ ['Unidades'],
+ ['unit','Unidad de medida','sel',[['mm','Milímetros'],['in','Pulgadas']]],
+ ['currency','Símbolo de moneda','txt'],
+ ['Construcción'],
+ ['t','Espesor de tablero','len'],['tb','Espesor de fondo','len'],
+ ['groove','Ranura del fondo','len'],['rail','Ancho de travesaño','len'],
+ ['setback','Retiro de repisa','len'],['gap','Luz entre frentes','len'],
+ ['Medidas estándar'],
+ ['baseH','Alto gabinete bajo (con zócalo)','len'],['baseD','Fondo gabinete bajo','len'],
+ ['toe','Alto de zócalo','len'],['drawerFront','Alto frente de cajón (mixtos)','len'],
+ ['upH','Alto gabinete alto','len'],['upD','Fondo gabinete alto','len'],
+ ['upBottom','Altura piso→base del alto','len'],['wallH','Alto de pared','len'],
+ ['Hoja de tablero'],
+ ['sheetL','Largo de hoja','len'],['sheetW','Ancho de hoja','len'],
+ ['trim','Refilado por lado','len'],['kerf','Grosor de sierra','len'],
+ ['Precios (por unidad)'],
+ ['price.board','Hoja tablero de caja','num'],['price.front','Hoja tablero de frentes','num'],
+ ['price.back','Hoja de fondo','num'],['price.edge','Tapacanto por metro','num'],
+ ['price.hinge','Bisagra','num'],['price.slide','Corredera (par)','num'],
+ ['price.handle','Jaladera','num'],['price.leg','Pata niveladora','num'],
+ ['price.bracket','Soporte de colgar','num'],['price.pin','Pin de repisa','num'],
+ ['price.kit','Tornillería por gabinete','num'],['price.top','Cubierta por metro lineal','num'],
+ ['price.labor','Mano de obra por gabinete','num'],['price.margin','Margen / utilidad %','num'],
+ ['edgeWaste','Merma de tapacanto %','num'],
+ ['ctop','Incluir cubierta (1=sí, 0=no)','num'],['ctopOverhang','Volado total de cubierta','len']
+];
+function renderSettings(){
+  const S=state.settings;let h='';
+  for(const s of SET_SPEC){
+    if(s.length===1){h+='<div class="sec">'+s[0]+'</div>';continue;}
+    const [k,l,type,opts]=s;let v=getp(S,k);
+    if(type==='sel')h+='<label>'+l+'<select data-s="'+k+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+    else h+='<label>'+l+'<input data-s="'+k+'" data-t="'+type+'" value="'+esc(type==='len'?fmt(v):v)+'"></label>';
+  }
+  $('#settings').innerHTML=h;
+}
+function cabRow(w,row,c,i,n){
+  const a='data-w="'+w.id+'" data-r="'+row+'" data-c="'+c.id+'"';
+  const L=f=>'<td><input class="num len" '+a+' data-f="'+f+'" value="'+esc(fmt(c[f]))+'"></td>';
+  const N=f=>'<td><input class="num" type="number" min="0" '+a+' data-f="'+f+'" value="'+c[f]+'" style="width:40px"></td>';
+  return '<tr><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+L('w')+L('h')+L('d')+N('doors')+N('drawers')+N('shelves')+
+   '<td style="white-space:nowrap"><button class="sm" '+a+' data-a="left" '+(i===0?'disabled':'')+'>◀</button><button class="sm" '+a+' data-a="right" '+(i===n-1?'disabled':'')+'>▶</button><button class="sm" '+a+' data-a="dup">⧉</button><button class="sm del" '+a+' data-a="del">✕</button></td></tr>';
+}
+function rowTable(w,row){
+  const arr=w[row],lbl=row==='base'?'Gabinetes bajos (abajo)':'Gabinetes altos (arriba)';
+  const pre=PRESETS.filter(p=>p.kind===row).map((p,i)=>'<option value="'+PRESETS.indexOf(p)+'">'+p.l+'</option>').join('');
+  return '<div class="rowtitle"><span>'+lbl+' <span class="info" id="info-'+w.id+'-'+row+'"></span></span>'+
+    '<span><select data-addp="'+w.id+'" data-r="'+row+'"><option value="">+ Agregar…</option>'+pre+'<option value="x">Personalizado</option></select></span></div>'+
+    '<div class="edw"><table class="ed"><thead><tr><th>Nom.</th><th>Ancho</th><th>Alto</th><th>Fondo</th><th>Pta</th><th>Caj</th><th>Rep</th><th></th></tr></thead><tbody>'+
+    (arr.length?arr.map((c,i)=>cabRow(w,row,c,i,arr.length)).join(''):'<tr><td colspan="8" class="note">Sin gabinetes.</td></tr>')+'</tbody></table></div>';
+}
+function renderEditor(){
+  $('#editor').innerHTML=state.walls.map(w=>
+   '<div class="card"><div class="wallhead"><label>Pared<input data-w="'+w.id+'" data-f="name" value="'+esc(w.name)+'" style="width:130px"></label>'+
+   '<label>Largo de pared<input class="len" data-w="'+w.id+'" data-f="length" value="'+esc(fmt(w.length))+'" style="width:100px"></label>'+
+   '<button class="sm del" data-w="'+w.id+'" data-a="delwall">Eliminar pared</button></div>'+
+   rowTable(w,'upper')+rowTable(w,'base')+'</div>').join('')||'<div class="card note">Agrega una pared para empezar.</div>';
+  updateInfo();
+}
+function updateInfo(){
+  for(const w of state.walls)for(const row of ['base','upper']){
+    const el=document.getElementById('info-'+w.id+'-'+row);if(!el)continue;
+    const sum=w[row].reduce((a,c)=>a+c.w,0),free=w.length-sum;
+    el.innerHTML=free>=-0.5?'<span class="ok">· suma '+fmt(sum)+' · libre '+fmt(free)+'</span>':'<span class="bad">· suma '+fmt(sum)+' · excede '+fmt(-free)+'</span>';
+  }
+}
+$('#editor').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.addp){
+    const w=state.walls.find(x=>x.id===el.dataset.addp),v=el.value;if(!v)return;
+    const row=el.dataset.r,n=w[row].length+1,pre=v==='x'?{}:PRESETS[+v];
+    const p=Object.assign({},pre);delete p.l;
+    w[row].push(newCab(row,Object.assign({name:(row==='base'?'B':'A')+n},p)));
+    renderEditor();refresh();return;
+  }
+  const f=el.dataset.f;if(!f)return;
+  const w=state.walls.find(x=>x.id===el.dataset.w);if(!w)return;
+  const tgt=el.dataset.c?w[el.dataset.r].find(c=>c.id===el.dataset.c):w;
+  if(f==='name')tgt[f]=el.value;
+  else if(el.classList.contains('len')){tgt[f]=parseLen(el.value);el.value=fmt(tgt[f]);}
+  else tgt[f]=Math.max(0,parseInt(el.value)||0);
+  refresh();
+});
+$('#editor').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const a=b.dataset.a,w=state.walls.find(x=>x.id===b.dataset.w);
+  if(a==='delwall'){if(state.walls.length>1||confirm('¿Eliminar la única pared?'))state.walls=state.walls.filter(x=>x!==w);}
+  else{
+    const arr=w[b.dataset.r],i=arr.findIndex(c=>c.id===b.dataset.c);
+    if(a==='del')arr.splice(i,1);
+    else if(a==='dup')arr.splice(i+1,0,Object.assign({},arr[i],{id:uid(),name:arr[i].name+"'"}));
+    else if(a==='left'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+    else if(a==='right'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+  }
+  renderEditor();refresh();
+});
+$('#bWall').onclick=()=>{state.walls.push({id:uid(),name:'Pared '+String.fromCharCode(65+state.walls.length),length:3000,base:[],upper:[]});renderEditor();refresh();};
+$('#settings').addEventListener('change',e=>{
+  const el=e.target,k=el.dataset.s;if(!k)return;
+  const t=el.dataset.t;
+  if(k==='unit'||k==='currency'){setp(state.settings,k,el.value);renderSettings();renderEditor();}
+  else if(t==='len'){setp(state.settings,k,parseLen(el.value));el.value=fmt(getp(state.settings,k));}
+  else setp(state.settings,k,parseFloat(String(el.value).replace(',','.'))||0);
+  refresh();
+});
+
+/* ===== vistas ===== */
+function wallSVG(w){
+  const S=state.settings,H=S.wallH,L=Math.max(w.length,w._base||0,w._upper||0),pad=160;
+  let s='<svg viewBox="'+(-pad)+' '+(-pad)+' '+(L+2*pad)+' '+(H+2*pad+60)+'" style="min-width:560px;width:100%;display:block" font-family="system-ui,sans-serif">';
+  s+='<rect x="0" y="0" width="'+w.length+'" height="'+H+'" fill="#f4efe6" stroke="#8c8472" stroke-width="5"/>';
+  s+='<line x1="-40" y1="'+H+'" x2="'+(L+40)+'" y2="'+H+'" stroke="#444" stroke-width="8"/>';
+  const draw=(row)=>{
+    let x=0;
+    w[row].forEach((c,i)=>{
+      const f=frontsLayout(c,S),top=row==='base'?H-c.h:H-S.upBottom-c.h,bodyH=row==='base'?c.h-S.toe:c.h;
+      const over=x+c.w>w.length+0.5,col=over?'#e8b4b0':'#d9b98c';
+      s+='<rect x="'+x+'" y="'+top+'" width="'+c.w+'" height="'+bodyH+'" fill="'+col+'" stroke="#4a3a24" stroke-width="5"/>';
+      if(row==='base')s+='<rect x="'+x+'" y="'+(H-S.toe)+'" width="'+c.w+'" height="'+S.toe+'" fill="#555"/>';
+      const g=S.gap;let y=top+g/2;
+      for(let d=0;d<f.nr;d++){s+='<rect x="'+(x+g/2)+'" y="'+y+'" width="'+(c.w-g)+'" height="'+f.dfH+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/><line x1="'+(x+c.w/2-40)+'" y1="'+(y+f.dfH/2)+'" x2="'+(x+c.w/2+40)+'" y2="'+(y+f.dfH/2)+'" stroke="#222" stroke-width="8"/>';y+=f.dfH+g;}
+      for(let d=0;d<f.nd;d++){const dx=x+g/2+d*(f.doorW+g);s+='<rect x="'+dx+'" y="'+y+'" width="'+f.doorW+'" height="'+f.doorH+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/>';
+        const hx=f.nd===1?dx+f.doorW-30:(d%2===0?dx+f.doorW-30:dx+30);s+='<line x1="'+hx+'" y1="'+(row==='base'?y+60:y+f.doorH-160)+'" x2="'+hx+'" y2="'+(row==='base'?y+160:y+f.doorH-60)+'" stroke="#222" stroke-width="8"/>';}
+      s+='<text x="'+(x+c.w/2)+'" y="'+(top-18)+'" font-size="44" text-anchor="middle" fill="#222">'+esc(c.name)+' · '+fmt(c.w)+'</text>';
+      x+=c.w;
+    });
+  };
+  draw('upper');draw('base');
+  s+='<line x1="0" y1="'+(H+55)+'" x2="'+w.length+'" y2="'+(H+55)+'" stroke="#2b2620" stroke-width="4"/>';
+  s+='<text x="'+(w.length/2)+'" y="'+(H+110)+'" font-size="52" text-anchor="middle" fill="#2b2620">'+esc(w.name)+' — '+fmt(w.length)+'</text>';
+  return s+'</svg>';
+}
+function viewHTML(){
+  return state.walls.map(w=>'<div class="card"><h2>Elevación: '+esc(w.name)+'</h2><div class="svgwrap">'+wallSVG(w)+'</div></div>').join('');
+}
+const dim=(a,b)=>fmt(a)+' × '+fmt(b);
+function cutsHTML(cons){
+  const rows=R.pieces;let h='';
+  const matNames=R.mats;
+  if(cons){
+    const m=new Map();
+    rows.forEach(p=>{const k=p.mat+'|'+p.a+'|'+p.b+'|'+p.part;const o=m.get(k)||{mat:p.mat,part:p.part,a:p.a,b:p.b,qty:0,edge:p.edge};o.qty+=p.qty;m.set(k,o);});
+    const arr=[...m.values()].sort((x,y)=>x.mat.localeCompare(y.mat)||y.a-x.a);
+    h+='<table><thead><tr><th>Material</th><th>Pieza</th><th class="n">Largo × Ancho</th><th class="n">Cant.</th></tr></thead><tbody>'+
+      arr.map(o=>'<tr><td>'+matNames[o.mat]+'</td><td>'+esc(o.part)+'</td><td class="n">'+dim(o.a,o.b)+'</td><td class="n">'+o.qty+'</td></tr>').join('')+'</tbody></table>';
+  }else{
+    h+='<table><thead><tr><th>Pared</th><th>Gab.</th><th>Pieza</th><th>Material</th><th class="n">Largo × Ancho</th><th class="n">Cant.</th><th class="n">Canto (m)</th></tr></thead><tbody>'+
+      rows.map(p=>'<tr><td>'+esc(p.wall)+'</td><td>'+esc(p.cab)+'</td><td>'+esc(p.part)+'</td><td>'+matNames[p.mat]+'</td><td class="n">'+dim(p.a,p.b)+'</td><td class="n">'+p.qty+'</td><td class="n">'+r1(p.edge*p.qty/1000)+'</td></tr>').join('')+'</tbody></table>';
+  }
+  return h;
+}
+function cutsTab(){
+  return '<div class="card"><h2>Despiece</h2><div class="row"><label><input type="checkbox" id="chCons" '+(consolidated?'checked':'')+'> Consolidar piezas iguales</label>'+
+    '<button id="bCopy">Copiar CSV</button></div><div class="note" style="margin-bottom:6px">Medidas: largo × ancho en '+(state.settings.unit==='mm'?'mm':'pulgadas')+'. El largo es la dimensión mayor (veta a lo largo de la hoja). Canto = tapacanto en bordes visibles.</div>'+
+    cutsHTML(consolidated)+'</div>';
+}
+function sheetSVG(sh,S,idx){
+  let s='<svg viewBox="0 0 '+S.sheetL+' '+S.sheetW+'" style="width:100%;min-width:480px;display:block" font-family="system-ui,sans-serif"><rect width="'+S.sheetL+'" height="'+S.sheetW+'" fill="#f1ece0" stroke="#555" stroke-width="6"/>';
+  sh.items.forEach(it=>{
+    const x=S.trim+it.x,y=S.trim+it.y,hue=(it.ci*47)%360;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+it.len+'" height="'+it.cr+'" fill="hsl('+hue+',55%,78%)" stroke="#333" stroke-width="2"/>';
+    if(it.cr>70&&it.len>190)s+='<text x="'+(x+it.len/2)+'" y="'+(y+it.cr/2+10)+'" font-size="'+(it.cr>110?34:26)+'" text-anchor="middle" fill="#222">'+fmt(it.len)+'×'+fmt(it.cr)+'</text>';
+  });
+  return s+'</svg>';
+}
+function sheetsTab(){
+  const S=state.settings;let h='';
+  for(const m in R.mats){
+    const p=R.packs[m];
+    h+='<div class="card"><h2>'+R.mats[m]+' — '+p.sheets.length+' hoja(s) · aprovechamiento '+Math.round(p.util*100)+'%</h2>';
+    if(!p.sheets.length)h+='<div class="note">Sin piezas.</div>';
+    p.sheets.forEach((sh,i)=>{h+='<div class="note">Hoja '+(i+1)+'</div><div class="svgwrap">'+sheetSVG(sh,S,i)+'</div>';});
+    h+='</div>';
+  }
+  return '<div class="note" style="margin-bottom:8px">Plano de corte estimado (acomodo por franjas, veta a lo largo). Es una estimación para cotizar; tu optimizador de corte puede ahorrar más hojas.</div>'+h;
+}
+function costHTML(){
+  const g={};R.lines.forEach(l=>{(g[l.g]=g[l.g]||[]).push(l);});
+  let h='<table><thead><tr><th>Concepto</th><th class="n">Cant.</th><th>Und.</th><th class="n">P. unit.</th><th class="n">Importe</th></tr></thead><tbody>';
+  for(const k in g){h+='<tr><td colspan="5"><b>'+k+'</b></td></tr>'+g[k].map(l=>'<tr><td>'+esc(l.n)+'</td><td class="n">'+l.q+'</td><td>'+l.u+'</td><td class="n">'+money(l.p)+'</td><td class="n">'+money(l.t)+'</td></tr>').join('');}
+  h+='<tr class="tot"><td colspan="4">Subtotal (costo)</td><td class="n">'+money(R.sub)+'</td></tr>'+
+     '<tr><td colspan="4">Margen / utilidad ('+state.settings.price.margin+'%)</td><td class="n">'+money(R.mg)+'</td></tr>'+
+     '<tr class="tot"><td colspan="4">PRECIO TOTAL</td><td class="n">'+money(R.total)+'</td></tr></tbody></table>';
+  return h;
+}
+function kpiHTML(){
+  const sh=Object.values(R.packs).reduce((a,p)=>a+p.sheets.length,0);
+  return '<div class="kpis"><div class="kpi"><b>'+R.nCab+'</b><span>Gabinetes</span></div><div class="kpi"><b>'+R.pcs+'</b><span>Piezas</span></div>'+
+   '<div class="kpi"><b>'+sh+'</b><span>Hojas de tablero</span></div><div class="kpi"><b>'+r1(R.edgeM)+' m</b><span>Tapacanto</span></div>'+
+   '<div class="kpi"><b>'+money(R.sub)+'</b><span>Costo</span></div><div class="kpi"><b>'+money(R.total)+'</b><span>Precio total</span></div></div>';
+}
+function costTab(){
+  return '<div class="card"><h2>Materiales y costos</h2>'+kpiHTML()+costHTML()+
+   '<p class="note">Supuestos: gabinete tipo caja con fondo ranurado; laterales completos; bajos con 2 travesaños y zócalo independiente; altos con tapa y piso; frentes de sobreponer con luz de '+fmt(state.settings.gap)+'; cajones con corredera lateral (13 mm por lado). Se compran hojas completas.</p></div>';
+}
+function warnHTML(){return R.warns.map(w=>'<div class="warn">⚠ '+esc(w)+'</div>').join('');}
+const TABS=[['view','Vista'],['cuts','Despiece'],['sheets','Plano de corte'],['cost','Materiales y costos']];
+function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('');}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;renderTabs();renderOut();}};
+function renderOut(){
+  const body=tab==='view'?viewHTML():tab==='cuts'?cutsTab():tab==='sheets'?sheetsTab():costTab();
+  $('#out').innerHTML=warnHTML()+(tab==='view'?kpiHTML():'')+body;
+  const c=$('#chCons');if(c)c.onchange=()=>{consolidated=c.checked;renderOut();};
+  const b=$('#bCopy');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(csv());b.textContent='¡Copiado!';}catch(e){b.textContent='No se pudo copiar';}};
+}
+function refresh(){compute();updateInfo();renderOut();saveLocal();}
+
+/* ===== exportar ===== */
+function csv(){
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=['sep=;',['Pared','Fila','Gabinete','Pieza','Material','Largo (mm)','Ancho (mm)','Cantidad','Canto total (m)'].map(q).join(';')];
+  R.pieces.forEach(p=>lines.push([p.wall,p.row==='base'?'Bajo':'Alto',p.cab,p.part,R.mats[p.mat],p.a,p.b,p.qty,r1(p.edge*p.qty/1000)].map(q).join(';')));
+  return '﻿'+lines.join('\r\n');
+}
+async function saveFile(name,text,mime){
+  const blob=new Blob([text],{type:mime});
+  let d=null;try{if(window.claude&&claude.use)d=await claude.use('downloads');}catch(e){}
+  if(d){try{await d.save({filename:name,data:blob});return;}catch(e){try{await d.save({filename:name,data:text});return;}catch(e2){}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function reportHTML(){
+  const S=state.settings,d=new Date().toLocaleDateString('es');
+  const svgs=state.walls.map(w=>'<h3>'+esc(w.name)+'</h3>'+wallSVG(w)).join('');
+  const css='body{font:13px system-ui,sans-serif;margin:24px;color:#222}h1{font-size:22px}h2{margin-top:28px;border-bottom:2px solid #b5651d}table{border-collapse:collapse;width:100%}th,td{padding:3px 6px;border-bottom:1px solid #ddd;text-align:left}th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #222}.kpis{display:flex;gap:10px;flex-wrap:wrap}.kpi{border:1px solid #ddd;padding:6px 10px;border-radius:6px}.kpi b{display:block;font-size:16px}.kpi span{font-size:11px;color:#666}svg{max-width:100%;height:auto}';
+  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte de despiece</title><style>'+css+'</style></head><body><h1>Reporte de despiece y costos</h1><div>'+d+' · '+R.nCab+' gabinetes · unidad: '+(S.unit==='mm'?'mm':'pulgadas')+'</div>'+
+   kpiHTML()+'<h2>Elevaciones</h2>'+svgs+'<h2>Despiece consolidado</h2>'+cutsHTML(true)+'<h2>Despiece por gabinete</h2>'+cutsHTML(false)+
+   '<h2>Materiales y costos</h2>'+costHTML()+'<p>Para PDF: abre este archivo y usa Imprimir → Guardar como PDF.</p></body></html>';
+}
+$('#bCsv').onclick=()=>saveFile('despiece.csv',csv(),'text/csv;charset=utf-8');
+$('#bRep').onclick=()=>saveFile('reporte-despiece.html',reportHTML(),'text/html;charset=utf-8');
+$('#bSave').onclick=()=>saveFile('proyecto-gabinetes.json',JSON.stringify(state,null,1),'application/json');
+$('#bLoad').onclick=()=>$('#fLoad').click();
+$('#fLoad').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.walls)throw 0;state=fix(j);init();}catch(err){alert&&0;$('#out').insertAdjacentHTML('afterbegin','<div class="warn">No se pudo leer el archivo del proyecto.</div>');}
+  e.target.value='';
+};
+$('#bNew').onclick=()=>{if(confirm('¿Empezar un proyecto nuevo? Se perderán los datos no guardados.')){starter();init();}};
+function init(){renderSettings();renderEditor();renderTabs();refresh();}
+init();
+</script>
+</body>
+</html>
