@@ -3,6 +3,7 @@
 Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo pida.
 
 ## Frentes de gabinetes bajos (medidas finales, ya con canto 2 mm; separación 3 mm)
+- Todos los bajos miden 23 3/4" (603.25 mm) de fondo.
 - Caja baja: 31" de alto (787.4 mm) más patas.
 - 1 puerta: 29 1/2" (749.3 mm) de alto x (ancho − 3 mm).
 - 2 puertas: 29 1/2" x (ancho/2 − 3 mm) cada una. El usuario indica 1 o 2 puertas; no se decide por el ancho.
