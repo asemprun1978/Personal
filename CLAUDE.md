@@ -32,5 +32,5 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 - Amarres de los bajos: 2 por gabinete, de 3" (76.2 mm) de ancho.
 
 ## Pendiente de confirmar con el usuario
-- Construcción: trasera ranurada o clavada, trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
+- Construcción: trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
 - Esquina ciega y fregadero: valores de la app son supuestos.
