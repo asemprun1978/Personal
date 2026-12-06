@@ -98,7 +98,7 @@ const setp=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k
 /* ===== estado ===== */
 const DEF_SETTINGS=()=>({
   unit:'both',currency:'$',
-  t:19,tb:15.875,mbW:42,mbOff:10,backSm:70,backLg:150,v4:1,groove:8,rail:80,setback:20,gap:3,toe:100,doorBase:749.3,dr14:355.6,drS:174.6,v3:1,
+  t:19,tb:15.875,mbW:42,mbOff:10,backSm:70,backLg:150,v4:1,groove:8,rail:76.2,setback:20,gap:3,toe:100,doorBase:749.3,dr14:355.6,drS:174.6,v3:1,
   sheetL:2440,sheetW:1220,trim:5,kerf:3,
   baseH:787.4,baseD:560,upH:700,upD:320,upBottom:1450,wallH:2400,drawerFront:180,
   ctop:1,ctopOverhang:30,gola:1,golaH:38.1,edgeWaste:10,
@@ -140,6 +140,7 @@ function fix(s){
   if(s.settings&&!s.settings.v3){Object.assign(s.settings,{t:19,baseH:787.4,golaH:38.1,doorBase:749.3,dr14:355.6,drS:174.6,v3:1});
     (s.walls||[]).forEach(w=>(w.base||[]).forEach(c=>{if(c.h===720)c.h=787.4;}));}
   if(s.settings&&!s.settings.v4){Object.assign(s.settings,{t:19,tb:15.875,mbW:42,mbOff:10,backSm:70,backLg:150,v4:1});}
+  if(s.settings&&s.settings.rail===80)s.settings.rail=76.2;
   (s.walls||[]).forEach(w=>['base','upper'].forEach(r=>(w[r]||[]).forEach(c=>{c.type=c.type||'normal';c.vis=c.vis||0;}))); // completa campos faltantes
   const d=DEF_SETTINGS(); s.settings=Object.assign(d,s.settings||{}); s.settings.price=Object.assign(d.price,(s.settings||{}).price||{}); return s;
 }
@@ -310,7 +311,7 @@ const SET_SPEC=[
  ['t','Espesor de tablero (3/4")','len'],['tb','Espesor de fondos y respaldos (5/8")','len'],
  ['mbW','Metal Box: descuento al ancho interior (fondo y respaldo)','len'],['mbOff','Metal Box: fondo = largo de guía − esto','len'],
  ['backSm','Metal Box: alto del respaldo, frente chico','len'],['backLg','Metal Box: alto del respaldo, frente 14"','len'],
- ['groove','Ranura del fondo','len'],['rail','Ancho de travesaño','len'],
+ ['groove','Ranura del fondo','len'],['rail','Ancho de amarre (3")','len'],
  ['setback','Retiro de repisa','len'],['gap','Luz entre frentes','len'],
  ['Medidas estándar'],
  ['baseH','Alto caja gabinete bajo (31")','len'],['baseD','Fondo gabinete bajo','len'],

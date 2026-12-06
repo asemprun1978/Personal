@@ -26,6 +26,8 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 ## Construcción de la caja
 - Pisos (y tapas de altos) van ENTRE los laterales: ancho = ancho del gabinete − 2 x 19 mm. Laterales de alto completo.
 
+- Amarres de los bajos: 3" (76.2 mm) de ancho.
+
 ## Pendiente de confirmar con el usuario
-- Construcción: cantidad y ancho de amarres, trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
+- Construcción: cantidad de amarres (la app usa 2), trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
 - Esquina ciega y fregadero: valores de la app son supuestos.
