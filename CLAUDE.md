@@ -15,6 +15,7 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 
 ## Altos
 - Todos los altos miden 34 1/2" (876.3 mm) de alto.
+- Fondo de la estructura de los altos: 13 1/4" (336.55 mm); con la puerta (3/4") quedan de 14" de profundo.
 - Alto de puerta = alto del gabinete − 3 mm. Gola abajo.
 
 ## Gola

@@ -100,7 +100,7 @@ const DEF_SETTINGS=()=>({
   unit:'both',currency:'$',
   t:19,tb:15.875,mbW:42,mbOff:10,backSm:70,backLg:150,v4:1,groove:8,rail:76.2,setback:20,gap:3,toe:100,doorBase:749.3,dr14:355.6,drS:174.6,v3:1,
   sheetL:2440,sheetW:1220,trim:5,kerf:3,
-  baseH:787.4,baseD:603.25,upH:876.3,upD:320,upBottom:1450,wallH:2400,drawerFront:180,
+  baseH:787.4,baseD:603.25,upH:876.3,upD:336.55,upBottom:1450,wallH:2400,drawerFront:180,
   ctop:1,ctopOverhang:30,gola:1,golaH:38.1,edgeWaste:10,
   price:{board:60,front:75,back:20,edge:0.5,hinge:1.5,slide:8,handle:3,leg:0.6,bracket:2,pin:0.05,kit:2,gola:12,top:80,labor:40,margin:30}
 });
@@ -142,6 +142,7 @@ function fix(s){
   if(s.settings&&!s.settings.v4){Object.assign(s.settings,{t:19,tb:15.875,mbW:42,mbOff:10,backSm:70,backLg:150,v4:1});}
   if(s.settings&&!s.settings.v5){s.settings.upH=876.3;s.settings.v5=1;(s.walls||[]).forEach(w=>(w.upper||[]).forEach(c=>{c.h=876.3;}));}
   if(s.settings&&!s.settings.v6){s.settings.baseD=603.25;s.settings.v6=1;(s.walls||[]).forEach(w=>(w.base||[]).forEach(c=>{c.d=603.25;}));}
+  if(s.settings&&!s.settings.v7){s.settings.upD=336.55;s.settings.v7=1;(s.walls||[]).forEach(w=>(w.upper||[]).forEach(c=>{c.d=336.55;}));}
   if(s.settings&&s.settings.rail===80)s.settings.rail=76.2;
   (s.walls||[]).forEach(w=>['base','upper'].forEach(r=>(w[r]||[]).forEach(c=>{c.type=c.type||'normal';c.vis=c.vis||0;if(c.doors>0&&c.drawers>0){c.drawers=0;}}))); // completa campos faltantes
   const d=DEF_SETTINGS(); s.settings=Object.assign(d,s.settings||{}); s.settings.price=Object.assign(d.price,(s.settings||{}).price||{}); return s;
@@ -319,7 +320,7 @@ const SET_SPEC=[
  ['baseH','Alto caja gabinete bajo (31")','len'],['baseD','Fondo gabinete bajo (23 3/4")','len'],
  ['toe','Alto de patas (solo dibujo)','len'],['doorBase','Alto puerta de bajo (29 1/2")','len'],
  ['dr14','Alto frente gaveta grande (14")','len'],['drS','Alto gavetas chicas (6 7/8")','len'],
- ['upH','Alto gabinete alto (34 1/2")','len'],['upD','Fondo gabinete alto','len'],
+ ['upH','Alto gabinete alto (34 1/2")','len'],['upD','Fondo estructura gabinete alto (13 1/4")','len'],
  ['upBottom','Altura piso→base del alto','len'],['wallH','Alto de pared','len'],
  ['Hoja de tablero'],
  ['sheetL','Largo de hoja','len'],['sheetW','Ancho de hoja','len'],
