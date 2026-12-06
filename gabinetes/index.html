@@ -97,7 +97,7 @@ const setp=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k
 
 /* ===== estado ===== */
 const DEF_SETTINGS=()=>({
-  unit:'mm',currency:'$',
+  unit:'both',currency:'$',
   t:18,tb:6,groove:8,rail:80,setback:20,gap:3,toe:100,
   sheetL:2440,sheetW:1220,trim:5,kerf:3,
   baseH:720,baseD:560,upH:700,upD:320,upBottom:1450,wallH:2400,drawerFront:180,
@@ -131,7 +131,9 @@ let state;
 let tab='view', consolidated=false;
 function loadLocal(){try{const j=localStorage.getItem('gab_proj_v1');if(j)return JSON.parse(j);}catch(e){}return null;}
 function saveLocal(){try{localStorage.setItem('gab_proj_v1',JSON.stringify(state));}catch(e){}}
-function fix(s){ // completa campos faltantes
+function fix(s){
+  if(s.settings&&s.settings.unit==='mm'&&!s.settings.u2){s.settings.unit='both';}
+  if(s.settings)s.settings.u2=1; // completa campos faltantes
   const d=DEF_SETTINGS(); s.settings=Object.assign(d,s.settings||{}); s.settings.price=Object.assign(d.price,(s.settings||{}).price||{}); return s;
 }
 state=loadLocal();
@@ -140,10 +142,12 @@ state=state?fix(state):starter();
 /* ===== unidades ===== */
 function frac(inch){let w=Math.floor(inch),f=Math.round((inch-w)*16);if(f===16){w++;f=0;}
   if(f===0)return w+'"';let n=f,d=16;while(n%2===0){n/=2;d/=2;}return (w?w+' ':'')+n+'/'+d+'"';}
-function fmt(mm){return state.settings.unit==='mm'?String(r1(mm)):frac(mm/25.4);}
+function fmt(mm){const u=state.settings.unit;return u==='mm'?String(r1(mm)):u==='in'?frac(mm/25.4):r1(mm)+' ('+frac(mm/25.4)+')';}
+function fmtI(mm){return state.settings.unit==='in'?frac(mm/25.4):String(r1(mm));} // valor para campos de captura
+const unitName=()=>({mm:'mm',in:'pulgadas',both:'mm y (pulgadas)'}[state.settings.unit]);
 function parseLen(s){
   s=String(s).trim().replace(/["”]/g,'').replace(',','.');
-  if(state.settings.unit==='mm')return parseFloat(s)||0;
+  if(state.settings.unit!=='in')return parseFloat(s)||0;
   let tot=0;for(const p of s.split(/\s+/)){if(!p)continue;if(p.includes('/')){const[a,b]=p.split('/');tot+=(parseFloat(a)/parseFloat(b))||0;}else tot+=parseFloat(p)||0;}
   return tot*25.4;
 }
@@ -266,7 +270,7 @@ function compute(){
 /* ===== editor ===== */
 const SET_SPEC=[
  ['Unidades'],
- ['unit','Unidad de medida','sel',[['mm','Milímetros'],['in','Pulgadas']]],
+ ['unit','Unidad de medida','sel',[['both','mm + pulgadas'],['mm','Milímetros'],['in','Pulgadas']]],
  ['currency','Símbolo de moneda','txt'],
  ['Construcción'],
  ['t','Espesor de tablero','len'],['tb','Espesor de fondo','len'],
@@ -298,13 +302,13 @@ function renderSettings(){
     if(s.length===1){h+='<div class="sec">'+s[0]+'</div>';continue;}
     const [k,l,type,opts]=s;let v=getp(S,k);
     if(type==='sel')h+='<label>'+l+'<select data-s="'+k+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
-    else h+='<label>'+l+'<input data-s="'+k+'" data-t="'+type+'" value="'+esc(type==='len'?fmt(v):v)+'"></label>';
+    else h+='<label>'+l+'<input data-s="'+k+'" data-t="'+type+'" value="'+esc(type==='len'?fmtI(v):v)+'"></label>';
   }
   $('#settings').innerHTML=h;
 }
 function cabRow(w,row,c,i,n){
   const a='data-w="'+w.id+'" data-r="'+row+'" data-c="'+c.id+'"';
-  const L=f=>'<td><input class="num len" '+a+' data-f="'+f+'" value="'+esc(fmt(c[f]))+'"></td>';
+  const L=f=>'<td><input class="num len" '+a+' data-f="'+f+'" value="'+esc(fmtI(c[f]))+'"></td>';
   const N=f=>'<td><input class="num" type="number" min="0" '+a+' data-f="'+f+'" value="'+c[f]+'" style="width:40px"></td>';
   return '<tr><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+L('w')+L('h')+L('d')+N('doors')+N('drawers')+N('shelves')+
    '<td style="white-space:nowrap"><button class="sm" '+a+' data-a="left" '+(i===0?'disabled':'')+'>◀</button><button class="sm" '+a+' data-a="right" '+(i===n-1?'disabled':'')+'>▶</button><button class="sm" '+a+' data-a="dup">⧉</button><button class="sm del" '+a+' data-a="del">✕</button></td></tr>';
@@ -320,7 +324,7 @@ function rowTable(w,row){
 function renderEditor(){
   $('#editor').innerHTML=state.walls.map(w=>
    '<div class="card"><div class="wallhead"><label>Pared<input data-w="'+w.id+'" data-f="name" value="'+esc(w.name)+'" style="width:130px"></label>'+
-   '<label>Largo de pared<input class="len" data-w="'+w.id+'" data-f="length" value="'+esc(fmt(w.length))+'" style="width:100px"></label>'+
+   '<label>Largo de pared<input class="len" data-w="'+w.id+'" data-f="length" value="'+esc(fmtI(w.length))+'" style="width:100px"></label>'+
    '<button class="sm del" data-w="'+w.id+'" data-a="delwall">Eliminar pared</button></div>'+
    rowTable(w,'upper')+rowTable(w,'base')+'</div>').join('')||'<div class="card note">Agrega una pared para empezar.</div>';
   updateInfo();
@@ -345,7 +349,7 @@ $('#editor').addEventListener('change',e=>{
   const w=state.walls.find(x=>x.id===el.dataset.w);if(!w)return;
   const tgt=el.dataset.c?w[el.dataset.r].find(c=>c.id===el.dataset.c):w;
   if(f==='name')tgt[f]=el.value;
-  else if(el.classList.contains('len')){tgt[f]=parseLen(el.value);el.value=fmt(tgt[f]);}
+  else if(el.classList.contains('len')){tgt[f]=parseLen(el.value);el.value=fmtI(tgt[f]);}
   else tgt[f]=Math.max(0,parseInt(el.value)||0);
   refresh();
 });
@@ -367,7 +371,7 @@ $('#settings').addEventListener('change',e=>{
   const el=e.target,k=el.dataset.s;if(!k)return;
   const t=el.dataset.t;
   if(k==='unit'||k==='currency'){setp(state.settings,k,el.value);renderSettings();renderEditor();}
-  else if(t==='len'){setp(state.settings,k,parseLen(el.value));el.value=fmt(getp(state.settings,k));}
+  else if(t==='len'){setp(state.settings,k,parseLen(el.value));el.value=fmtI(getp(state.settings,k));}
   else setp(state.settings,k,parseFloat(String(el.value).replace(',','.'))||0);
   refresh();
 });
@@ -428,7 +432,7 @@ function cutsHTML(cons){
 }
 function cutsTab(){
   return '<div class="card"><h2>Despiece</h2><div class="row"><label><input type="checkbox" id="chCons" '+(consolidated?'checked':'')+'> Consolidar piezas iguales</label>'+
-    '<button id="bCopy">Copiar CSV</button></div><div class="note" style="margin-bottom:6px">Medidas: largo × ancho en '+(state.settings.unit==='mm'?'mm':'pulgadas')+'. El largo es la dimensión mayor (veta a lo largo de la hoja). Canto = tapacanto en bordes visibles.</div>'+
+    '<button id="bCopy">Copiar CSV</button></div><div class="note" style="margin-bottom:6px">Medidas: largo × ancho en '+unitName()+'. El largo es la dimensión mayor (veta a lo largo de la hoja). Canto = tapacanto en bordes visibles.</div>'+
     cutsHTML(consolidated)+'</div>';
 }
 function sheetSVG(sh,S,idx){
@@ -485,8 +489,8 @@ function refresh(){compute();updateInfo();renderOut();saveLocal();}
 /* ===== exportar ===== */
 function csv(){
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const lines=['sep=;',['Pared','Fila','Gabinete','Pieza','Material','Largo (mm)','Ancho (mm)','Cantidad','Canto total (m)'].map(q).join(';')];
-  R.pieces.forEach(p=>lines.push([p.wall,p.row==='base'?'Bajo':'Alto',p.cab,p.part,R.mats[p.mat],p.a,p.b,p.qty,r1(p.edge*p.qty/1000)].map(q).join(';')));
+  const lines=['sep=;',['Pared','Fila','Gabinete','Pieza','Material','Largo (mm)','Ancho (mm)','Largo (pulg)','Ancho (pulg)','Cantidad','Canto total (m)'].map(q).join(';')];
+  R.pieces.forEach(p=>lines.push([p.wall,p.row==='base'?'Bajo':'Alto',p.cab,p.part,R.mats[p.mat],p.a,p.b,frac(p.a/25.4),frac(p.b/25.4),p.qty,r1(p.edge*p.qty/1000)].map(q).join(';')));
   return '﻿'+lines.join('\r\n');
 }
 async function saveFile(name,text,mime){
@@ -499,7 +503,7 @@ function reportHTML(){
   const S=state.settings,d=new Date().toLocaleDateString('es');
   const svgs=state.walls.map(w=>'<h3>'+esc(w.name)+'</h3>'+wallSVG(w)).join('');
   const css='body{font:13px system-ui,sans-serif;margin:24px;color:#222}h1{font-size:22px}h2{margin-top:28px;border-bottom:2px solid #b5651d}table{border-collapse:collapse;width:100%}th,td{padding:3px 6px;border-bottom:1px solid #ddd;text-align:left}th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #222}.kpis{display:flex;gap:10px;flex-wrap:wrap}.kpi{border:1px solid #ddd;padding:6px 10px;border-radius:6px}.kpi b{display:block;font-size:16px}.kpi span{font-size:11px;color:#666}svg{max-width:100%;height:auto}';
-  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte de despiece</title><style>'+css+'</style></head><body><h1>Reporte de despiece y costos</h1><div>'+d+' · '+R.nCab+' gabinetes · unidad: '+(S.unit==='mm'?'mm':'pulgadas')+'</div>'+
+  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte de despiece</title><style>'+css+'</style></head><body><h1>Reporte de despiece y costos</h1><div>'+d+' · '+R.nCab+' gabinetes · unidad: '+unitName()+'</div>'+
    kpiHTML()+'<h2>Elevaciones</h2>'+svgs+'<h2>Despiece consolidado</h2>'+cutsHTML(true)+'<h2>Despiece por gabinete</h2>'+cutsHTML(false)+
    '<h2>Materiales y costos</h2>'+costHTML()+'<p>Para PDF: abre este archivo y usa Imprimir → Guardar como PDF.</p></body></html>';
 }
