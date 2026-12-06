@@ -23,6 +23,9 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 - Solo 5/8" (15.875 mm): fondos (traseras de gabinete) y respaldos/fondos de gavetas.
 - Gavetas: sistema Metal Box de DTC Majestar. Costados metálicos; de madera solo llevan respaldo y fondo (5/8").
 
+## Construcción de la caja
+- Pisos (y tapas de altos) van ENTRE los laterales: ancho = ancho del gabinete − 2 x 19 mm. Laterales de alto completo.
+
 ## Pendiente de confirmar con el usuario
-- Construcción: piso entre laterales o sobre piso, cantidad y ancho de amarres, trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
+- Construcción: cantidad y ancho de amarres, trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
 - Esquina ciega y fregadero: valores de la app son supuestos.
