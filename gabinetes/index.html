@@ -204,12 +204,12 @@ function cabinetPieces(c,S){
   const add=(part,mat,a,b,qty,edge)=>{if(qty>0&&a>0&&b>0)P.push({part,mat,a:r1(Math.max(a,b)),b:r1(Math.min(a,b)),qty,edge:r1(edge||0)});else if(qty>0)W.push(c.name+': pieza "'+part+'" con medida no válida');};
   const isBase=c.kind==='base',boxH=c.h,inner=c.w-2*t;
   const shelves=c.type==='sink'?0:c.shelves;
-  add('Lateral','caja',boxH,c.d,2,boxH);
-  if(isBase){add('Piso','caja',inner,c.d-tb,1,inner);add('Amarre','caja',inner,S.rail,2,0);}
-  else{add('Tapa superior','caja',inner,c.d-tb,1,inner);add('Piso','caja',inner,c.d-tb,1,inner);}
-  add('Repisa','caja',inner-2,c.d-tb-S.setback,shelves,inner-2);H.pins+=4*shelves;
-  const backH=isBase?boxH-t+gr:boxH-2*t+2*gr;
-  add('Trasera','fondo',backH,inner+2*gr,1,0);
+  const dIn=c.d-t; // la trasera de 3/4" va atornillada por detrás, dentro de la profundidad total
+  add('Lateral','caja',boxH,dIn,2,boxH);
+  if(isBase){add('Piso','caja',inner,dIn,1,inner);add('Amarre','caja',inner,S.rail,2,0);}
+  else{add('Tapa superior','caja',inner,dIn,1,inner);add('Piso','caja',inner,dIn,1,inner);}
+  add('Repisa','caja',inner-2,dIn-S.setback,shelves,inner-2);H.pins+=4*shelves;
+  add('Trasera (3/4", completa, atornillada)','caja',boxH,c.w,1,0);
   const f=frontsLayout(c,S);
   f.warn.forEach(x=>W.push(c.name+': '+x));
   if(f.nd>0){add('Puerta','frente',f.doorH,f.doorW,f.nd,2*(f.doorH+f.doorW));H.hinges+=f.nd*(f.doorH<=900?2:3);if(!S.gola)H.handles+=f.nd;}
@@ -218,7 +218,7 @@ function cabinetPieces(c,S){
   f.drawers.forEach(h=>{
     add('Frente de cajón','frente',h,fw,1,2*(h+fw));
     // Gaveta Metal Box (DTC Majestar): costados metálicos; solo llevan de madera el respaldo y el fondo (5/8")
-    const slideL=Math.min(600,Math.max(250,Math.floor((c.d-50)/50)*50));
+    const slideL=Math.min(600,Math.max(250,Math.floor((c.d-t-50)/50)*50));
     const bw=inner-S.mbW,backH=h>=250?S.backLg:S.backSm;
     add('Cajón Metal Box: respaldo','fondo',bw,backH,1,0);
     add('Cajón Metal Box: fondo','fondo',bw,slideL-S.mbOff,1,0);
@@ -276,7 +276,7 @@ function compute(){
       if(sum>w.length+0.5)warns.push(w.name+': los gabinetes '+(row==='base'?'bajos':'altos')+' ('+fmt(sum)+') exceden el largo de la pared ('+fmt(w.length)+').');
     }
   }
-  const mats={caja:'Tablero de caja',frente:'Tablero de frentes',fondo:'Fondos y respaldos 5/8"'};
+  const mats={caja:'Tablero de caja',frente:'Tablero de frentes',fondo:'Gavetas Metal Box: respaldos y fondos 5/8"'};
   const packs={};
   for(const m in mats){packs[m]=pack(pieces.filter(p=>p.mat===m),S);
     packs[m].big.forEach(b=>warns.push('Pieza más grande que la hoja: '+b.label+' ('+fmt(b.len)+' × '+fmt(b.cr)+')'));}
@@ -311,10 +311,10 @@ const SET_SPEC=[
  ['unit','Unidad de medida','sel',[['both','mm + pulgadas'],['mm','Milímetros'],['in','Pulgadas']]],
  ['currency','Símbolo de moneda','txt'],
  ['Construcción'],
- ['t','Espesor de tablero (3/4")','len'],['tb','Espesor de fondos y respaldos (5/8")','len'],
+ ['t','Espesor de tablero (3/4")','len'],['tb','Espesor de respaldo/fondo de gavetas (5/8")','len'],
  ['mbW','Metal Box: descuento al ancho interior (fondo y respaldo)','len'],['mbOff','Metal Box: fondo = largo de guía − esto','len'],
  ['backSm','Metal Box: alto del respaldo, frente chico','len'],['backLg','Metal Box: alto del respaldo, frente 14"','len'],
- ['groove','Ranura del fondo','len'],['rail','Ancho de amarre (3")','len'],
+ ['rail','Ancho de amarre (3")','len'],
  ['setback','Retiro de repisa','len'],['gap','Luz entre frentes','len'],
  ['Medidas estándar'],
  ['baseH','Alto caja gabinete bajo (31")','len'],['baseD','Fondo gabinete bajo (23 3/4")','len'],
@@ -530,7 +530,7 @@ function kpiHTML(){
 }
 function costTab(){
   return '<div class="card"><h2>Materiales y costos</h2>'+kpiHTML()+costHTML()+
-   '<p class="note">Supuestos: gabinete tipo caja, todo en 3/4" (19 mm) y fondos/respaldos en 5/8", con trasera ranurada; laterales completos; bajos con 2 travesaños y zócalo independiente; altos con tapa y piso; frentes de sobreponer con luz de '+fmt(state.settings.gap)+'; gavetas Metal Box DTC Majestar (solo respaldo y fondo de madera). Se compran hojas completas.</p></div>';
+   '<p class="note">Supuestos: gabinete tipo caja, todo en 3/4" (19 mm); trasera de 3/4" del tamaño del gabinete, atornillada por detrás (la profundidad total la incluye); solo respaldo y fondo de gavetas en 5/8"; laterales completos; bajos con 2 travesaños y zócalo independiente; altos con tapa y piso; frentes de sobreponer con luz de '+fmt(state.settings.gap)+'; gavetas Metal Box DTC Majestar (solo respaldo y fondo de madera). Se compran hojas completas.</p></div>';
 }
 function warnHTML(){return R.warns.map(w=>'<div class="warn">⚠ '+esc(w)+'</div>').join('');}
 const TABS=[['view','Vista'],['cuts','Despiece'],['sheets','Plano de corte'],['cost','Materiales y costos']];

@@ -23,7 +23,8 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 
 ## Espesores y gavetas
 - TODO en 19 mm (3/4"): cajas, frentes, repisas, amarres.
-- Solo 5/8" (15.875 mm): fondos (traseras de gabinete) y respaldos/fondos de gavetas.
+- Solo 5/8" (15.875 mm): respaldos y fondos de las gavetas Metal Box.
+- Trasera del gabinete: 3/4" (19 mm), del tamaño completo del gabinete (ancho x alto), atornillada por detrás. Se asume que la profundidad total del gabinete la incluye (laterales y pisos = fondo − 19 mm). Por confirmar.
 - Gavetas: sistema Metal Box de DTC Majestar. Costados metálicos; de madera solo llevan respaldo y fondo (5/8").
 
 ## Construcción de la caja
@@ -32,5 +33,5 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 - Amarres de los bajos: 2 por gabinete, de 3" (76.2 mm) de ancho.
 
 ## Pendiente de confirmar con el usuario
-- Construcción: trasera ranurada o clavada, y fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
+- Construcción: confirmar que la profundidad total incluye la trasera; fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
 - Esquina ciega y fregadero: valores de la app son supuestos.
