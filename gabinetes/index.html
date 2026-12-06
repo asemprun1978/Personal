@@ -101,8 +101,8 @@ const DEF_SETTINGS=()=>({
   t:18,tb:6,groove:8,rail:80,setback:20,gap:3,toe:100,
   sheetL:2440,sheetW:1220,trim:5,kerf:3,
   baseH:720,baseD:560,upH:700,upD:320,upBottom:1450,wallH:2400,drawerFront:180,
-  ctop:1,ctopOverhang:30,edgeWaste:10,
-  price:{board:60,front:75,back:20,edge:0.5,hinge:1.5,slide:8,handle:3,leg:0.6,bracket:2,pin:0.05,kit:2,top:80,labor:40,margin:30}
+  ctop:1,ctopOverhang:30,gola:1,golaH:35,edgeWaste:10,
+  price:{board:60,front:75,back:20,edge:0.5,hinge:1.5,slide:8,handle:3,leg:0.6,bracket:2,pin:0.05,kit:2,gola:12,top:80,labor:40,margin:30}
 });
 function newCab(kind,p){
   const S=state.settings;
@@ -151,15 +151,17 @@ const money=n=>state.settings.currency+n.toLocaleString('es',{minimumFractionDig
 
 /* ===== cálculo de un gabinete ===== */
 function frontsLayout(c,S){
-  const g=S.gap,Z=c.kind==='base'?c.h-S.toe:c.h,nd=c.doors,nr=c.drawers,k=nr+(nd>0?1:0);
+  const g=S.gap,nd=c.doors,nr=c.drawers,k=nr+(nd>0?1:0),gh=S.golaH;
+  const strips=S.gola?(c.kind==='base'?Math.max(1,nr):1):0;
+  const Z=(c.kind==='base'?c.h-S.toe:c.h)-strips*gh;
   let dfH=0,doorH=0;
   if(nr>0)dfH=nd>0?S.drawerFront:(Z-nr*g)/nr;
   if(nd>0)doorH=Z-nr*dfH-k*g;
-  return {Z,nd,nr,dfH,doorH,doorW:nd>0?(c.w-nd*g)/nd:0};
+  return {Z,nd,nr,dfH,doorH,doorW:nd>0?(c.w-nd*g)/nd:0,strips,gh};
 }
 function cabinetPieces(c,S){
   const t=S.t,tb=S.tb,g=S.gap,gr=S.groove,P=[],W=[];
-  const H={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:1};
+  const H={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:1,golaM:0};
   const add=(part,mat,a,b,qty,edge)=>{if(qty>0&&a>0&&b>0)P.push({part,mat,a:r1(Math.max(a,b)),b:r1(Math.min(a,b)),qty,edge:r1(edge||0)});else if(qty>0)W.push(c.name+': pieza "'+part+'" con medida no válida');};
   const isBase=c.kind==='base',boxH=isBase?c.h-S.toe:c.h,inner=c.w-2*t;
   add('Lateral','caja',boxH,c.d,2,boxH);
@@ -170,7 +172,7 @@ function cabinetPieces(c,S){
   add('Trasera','fondo',backH,inner+2*gr,1,0);
   const f=frontsLayout(c,S);
   if(f.nd>0&&f.doorH<=0)W.push(c.name+': la altura de puertas es negativa (hay demasiados cajones para el alto).');
-  if(f.nd>0){add('Puerta','frente',f.doorH,f.doorW,f.nd,2*(f.doorH+f.doorW));H.hinges+=f.nd*(f.doorH<=900?2:f.doorH<=1600?3:4);H.handles+=f.nd;}
+  if(f.nd>0){add('Puerta','frente',f.doorH,f.doorW,f.nd,2*(f.doorH+f.doorW));H.hinges+=f.nd*(f.doorH<=900?2:f.doorH<=1600?3:4);if(!S.gola)H.handles+=f.nd;}
   if(f.nr>0){
     const fw=c.w-g;add('Frente de cajón','frente',f.dfH,fw,f.nr,2*(f.dfH+fw));
     const slideL=Math.min(600,Math.max(250,Math.floor((c.d-50)/50)*50));
@@ -178,8 +180,9 @@ function cabinetPieces(c,S){
     add('Cajón: lado','caja',slideL,bh,2*f.nr,slideL);
     add('Cajón: frente/trasero','caja',ext-2*t,bh,2*f.nr,ext-2*t);
     add('Cajón: fondo','fondo',ext-2*t+2*gr,slideL-2*t+2*gr,f.nr,0);
-    H.slides+=f.nr;H.handles+=f.nr;
+    H.slides+=f.nr;if(!S.gola)H.handles+=f.nr;
   }
+  H.golaM+=f.strips*c.w;
   if(isBase)H.legs+=c.w>900?6:4;else H.brackets+=2;
   return {P,H,W};
 }
@@ -214,7 +217,7 @@ function pack(pieces,S){
 let R=null;
 function compute(){
   const S=state.settings,pr=S.price;
-  const pieces=[],hw={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:0},warns=[];
+  const pieces=[],hw={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:0,golaM:0},warns=[];
   let nCab=0,ci=0,ctopLen=0;
   for(const w of state.walls){
     for(const row of ['base','upper']){
@@ -245,6 +248,7 @@ function compute(){
     {g:'Herrajes',n:'Bisagras',q:hw.hinges,u:'pza',p:pr.hinge},
     {g:'Herrajes',n:'Correderas (par)',q:hw.slides,u:'par',p:pr.slide},
     {g:'Herrajes',n:'Jaladeras / tiradores',q:hw.handles,u:'pza',p:pr.handle},
+    ...(S.gola?[{g:'Herrajes',n:'Perfil gola (tira de 3 m aprox., se cobra por metro)',q:r1(hw.golaM/1000),u:'m',p:pr.gola}]:[]),
     {g:'Herrajes',n:'Patas niveladoras',q:hw.legs,u:'pza',p:pr.leg},
     {g:'Herrajes',n:'Soportes de colgar (altos)',q:hw.brackets,u:'pza',p:pr.bracket},
     {g:'Herrajes',n:'Pines de repisa',q:hw.pins,u:'pza',p:pr.pin},
@@ -285,6 +289,7 @@ const SET_SPEC=[
  ['price.kit','Tornillería por gabinete','num'],['price.top','Cubierta por metro lineal','num'],
  ['price.labor','Mano de obra por gabinete','num'],['price.margin','Margen / utilidad %','num'],
  ['edgeWaste','Merma de tapacanto %','num'],
+ ['gola','Gola, sin jaladeras (1=sí, 0=no)','num'],['golaH','Alto del canal de gola','len'],['price.gola','Perfil gola por metro','num'],
  ['ctop','Incluir cubierta (1=sí, 0=no)','num'],['ctopOverhang','Volado total de cubierta','len']
 ];
 function renderSettings(){
@@ -380,10 +385,19 @@ function wallSVG(w){
       const over=x+c.w>w.length+0.5,col=over?'#e8b4b0':'#d9b98c';
       s+='<rect x="'+x+'" y="'+top+'" width="'+c.w+'" height="'+bodyH+'" fill="'+col+'" stroke="#4a3a24" stroke-width="5"/>';
       if(row==='base')s+='<rect x="'+x+'" y="'+(H-S.toe)+'" width="'+c.w+'" height="'+S.toe+'" fill="#555"/>';
-      const g=S.gap;let y=top+g/2;
-      for(let d=0;d<f.nr;d++){s+='<rect x="'+(x+g/2)+'" y="'+y+'" width="'+(c.w-g)+'" height="'+f.dfH+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/><line x1="'+(x+c.w/2-40)+'" y1="'+(y+f.dfH/2)+'" x2="'+(x+c.w/2+40)+'" y2="'+(y+f.dfH/2)+'" stroke="#222" stroke-width="8"/>';y+=f.dfH+g;}
+      const g=S.gap,gh=f.gh,gola=S.gola;let y=top+g/2;
+      const strip=(yy,col)=>'<rect x="'+x+'" y="'+yy+'" width="'+c.w+'" height="'+gh+'" fill="#2a2a2a"/><rect x="'+x+'" y="'+yy+'" width="'+c.w+'" height="'+(gh*0.3)+'" fill="#777"/>';
+      if(gola&&row==='base'&&f.nr===0)y=top+gh;
+      if(gola&&row==='base'&&f.nd===0&&0)y=y;
+      for(let d=0;d<f.nr;d++){
+        if(gola&&row==='base'){s+=strip(y-g/2);y+=gh;}
+        s+='<rect x="'+(x+g/2)+'" y="'+y+'" width="'+(c.w-g)+'" height="'+f.dfH+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/>';
+        if(!gola)s+='<line x1="'+(x+c.w/2-40)+'" y1="'+(y+f.dfH/2)+'" x2="'+(x+c.w/2+40)+'" y2="'+(y+f.dfH/2)+'" stroke="#222" stroke-width="8"/>';
+        y+=f.dfH+g;}
+      if(gola&&row==='base'&&f.nr===0)s+=strip(top);
       for(let d=0;d<f.nd;d++){const dx=x+g/2+d*(f.doorW+g);s+='<rect x="'+dx+'" y="'+y+'" width="'+f.doorW+'" height="'+f.doorH+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/>';
-        const hx=f.nd===1?dx+f.doorW-30:(d%2===0?dx+f.doorW-30:dx+30);s+='<line x1="'+hx+'" y1="'+(row==='base'?y+60:y+f.doorH-160)+'" x2="'+hx+'" y2="'+(row==='base'?y+160:y+f.doorH-60)+'" stroke="#222" stroke-width="8"/>';}
+        if(!gola){const hx=f.nd===1?dx+f.doorW-30:(d%2===0?dx+f.doorW-30:dx+30);s+='<line x1="'+hx+'" y1="'+(row==='base'?y+60:y+f.doorH-160)+'" x2="'+hx+'" y2="'+(row==='base'?y+160:y+f.doorH-60)+'" stroke="#222" stroke-width="8"/>';}}
+      if(gola&&row==='upper')s+=strip(top+bodyH-gh);
       s+='<text x="'+(x+c.w/2)+'" y="'+(top-18)+'" font-size="44" text-anchor="middle" fill="#222">'+esc(c.name)+' · '+fmt(c.w)+'</text>';
       x+=c.w;
     });
