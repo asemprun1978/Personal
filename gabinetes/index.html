@@ -34,7 +34,7 @@ th{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ed td input{width:100%;min-width:0;padding:3px 4px;border:1px solid var(--line);border-radius:4px}
 .ed td input.num{width:46px}
-.ed{table-layout:auto}.edw{overflow-x:auto}
+.ed select{width:76px;padding:2px;font-size:12px}.ed td input.num{width:40px}.ed{table-layout:auto}.edw{overflow-x:auto}
 .ed td{padding:3px 2px}.ed button.sm{padding:1px 4px;margin-right:1px}
 .wallhead{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:6px}
 .wallhead label{font-size:12px;color:var(--mut);display:flex;flex-direction:column}
@@ -98,30 +98,33 @@ const setp=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k
 /* ===== estado ===== */
 const DEF_SETTINGS=()=>({
   unit:'both',currency:'$',
-  t:18,tb:6,groove:8,rail:80,setback:20,gap:3,toe:100,
+  t:19,tb:6,groove:8,rail:80,setback:20,gap:3,toe:100,doorBase:749.3,dr14:355.6,drS:174.6,v3:1,
   sheetL:2440,sheetW:1220,trim:5,kerf:3,
-  baseH:720,baseD:560,upH:700,upD:320,upBottom:1450,wallH:2400,drawerFront:180,
-  ctop:1,ctopOverhang:30,gola:1,golaH:35,edgeWaste:10,
+  baseH:787.4,baseD:560,upH:700,upD:320,upBottom:1450,wallH:2400,drawerFront:180,
+  ctop:1,ctopOverhang:30,gola:1,golaH:38.1,edgeWaste:10,
   price:{board:60,front:75,back:20,edge:0.5,hinge:1.5,slide:8,handle:3,leg:0.6,bracket:2,pin:0.05,kit:2,gola:12,top:80,labor:40,margin:30}
 });
 function newCab(kind,p){
   const S=state.settings;
-  return Object.assign({id:uid(),name:'',kind,w:600,h:kind==='base'?S.baseH:S.upH,d:kind==='base'?S.baseD:S.upD,doors:1,drawers:0,shelves:1},p||{});
+  return Object.assign({id:uid(),name:'',kind,w:600,h:kind==='base'?S.baseH:S.upH,d:kind==='base'?S.baseD:S.upD,doors:1,drawers:0,shelves:1,type:'normal',vis:0},p||{});
 }
 const PRESETS=[
- {l:'Bajo 2 puertas 800',kind:'base',w:800,doors:2,drawers:0,shelves:1},
  {l:'Bajo 1 puerta 450',kind:'base',w:450,doors:1,drawers:0,shelves:1},
- {l:'Bajo 3 cajones 600',kind:'base',w:600,doors:0,drawers:3,shelves:0},
- {l:'Bajo 1 cajón + 2 puertas 800',kind:'base',w:800,doors:2,drawers:1,shelves:1},
+ {l:'Bajo 2 puertas 800',kind:'base',w:800,doors:2,drawers:0,shelves:1},
+ {l:'Bajo 2 gavetas 600 (14" + 14")',kind:'base',w:600,doors:0,drawers:2,shelves:0},
+ {l:'Bajo 3 gavetas 600 (14" + 2 chicas)',kind:'base',w:600,doors:0,drawers:3,shelves:0},
+ {l:'Fregadero 2 puertas 900',kind:'base',type:'sink',w:900,doors:2,drawers:0,shelves:0},
+ {l:'Esquina ciega bajo 900',kind:'base',type:'corner',w:900,doors:1,drawers:0,shelves:1,vis:450},
  {l:'Alto 2 puertas 800',kind:'upper',w:800,doors:2,drawers:0,shelves:2},
- {l:'Alto 1 puerta 400',kind:'upper',w:400,doors:1,drawers:0,shelves:2}
+ {l:'Alto 1 puerta 400',kind:'upper',w:400,doors:1,drawers:0,shelves:2},
+ {l:'Esquina ciega alto 600',kind:'upper',type:'corner',w:600,doors:1,drawers:0,shelves:2,vis:300}
 ];
 function starter(){
   state={settings:DEF_SETTINGS(),walls:[]};
   const w={id:uid(),name:'Pared A',length:3000,base:[],upper:[]};
   w.base.push(newCab('base',{name:'B1',w:800,doors:2,shelves:1}));
   w.base.push(newCab('base',{name:'B2',w:600,doors:0,drawers:3,shelves:0}));
-  w.base.push(newCab('base',{name:'B3',w:600,doors:2,drawers:1,shelves:1}));
+  w.base.push(newCab('base',{type:'sink',name:'B3 fregadero',w:900,doors:2,drawers:0,shelves:0}));
   w.upper.push(newCab('upper',{name:'A1',w:800,doors:2,shelves:2}));
   w.upper.push(newCab('upper',{name:'A2',w:800,doors:2,shelves:2}));
   state.walls.push(w);
@@ -133,7 +136,10 @@ function loadLocal(){try{const j=localStorage.getItem('gab_proj_v1');if(j)return
 function saveLocal(){try{localStorage.setItem('gab_proj_v1',JSON.stringify(state));}catch(e){}}
 function fix(s){
   if(s.settings&&s.settings.unit==='mm'&&!s.settings.u2){s.settings.unit='both';}
-  if(s.settings)s.settings.u2=1; // completa campos faltantes
+  if(s.settings)s.settings.u2=1;
+  if(s.settings&&!s.settings.v3){Object.assign(s.settings,{t:19,baseH:787.4,golaH:38.1,doorBase:749.3,dr14:355.6,drS:174.6,v3:1});
+    (s.walls||[]).forEach(w=>(w.base||[]).forEach(c=>{if(c.h===720)c.h=787.4;}));}
+  (s.walls||[]).forEach(w=>['base','upper'].forEach(r=>(w[r]||[]).forEach(c=>{c.type=c.type||'normal';c.vis=c.vis||0;}))); // completa campos faltantes
   const d=DEF_SETTINGS(); s.settings=Object.assign(d,s.settings||{}); s.settings.price=Object.assign(d.price,(s.settings||{}).price||{}); return s;
 }
 state=loadLocal();
@@ -155,38 +161,65 @@ const money=n=>state.settings.currency+n.toLocaleString('es',{minimumFractionDig
 
 /* ===== cálculo de un gabinete ===== */
 function frontsLayout(c,S){
-  const g=S.gap,nd=c.doors,nr=c.drawers,k=nr+(nd>0?1:0),gh=S.golaH;
-  const strips=S.gola?(c.kind==='base'?Math.max(1,nr):1):0;
-  const Z=(c.kind==='base'?c.h-S.toe:c.h)-strips*gh;
-  let dfH=0,doorH=0;
-  if(nr>0)dfH=nd>0?S.drawerFront:(Z-nr*g)/nr;
-  if(nd>0)doorH=Z-nr*dfH-k*g;
-  return {Z,nd,nr,dfH,doorH,doorW:nd>0?(c.w-nd*g)/nd:0,strips,gh};
+  // Reglas del taller: medidas finales (con canto). Separación 3 mm. Se lista de arriba hacia abajo.
+  const g=S.gap,boxH=c.h,corner=c.type==='corner';
+  let nd=corner?1:c.doors,nr=c.kind==='upper'?0:c.drawers;
+  const L={nd,nr,g,boxH,seq:[],drawers:[],doorH:0,doorW:0,fillerW:0,warn:[],gh:0,nG:0};
+  if(c.type==='sink'&&c.drawers>0)L.warn.push('fregadero con cajones: revisa, normalmente lleva solo puertas.');
+  if(c.kind==='upper'){
+    L.doorH=boxH-g;L.seq=nd>0?[['door',L.doorH],['G']]:[];
+    if(c.drawers>0)L.warn.push('los gabinetes altos no llevan cajones (se ignoraron).');
+  }else if(nr===0){
+    L.doorH=S.doorBase;L.seq=nd>0?[['G'],['door',L.doorH]]:[];
+  }else if(nd===0&&nr===2){
+    L.drawers=[S.dr14,S.dr14];L.seq=[['G'],['dr',S.dr14],['G'],['dr',S.dr14]];
+  }else if(nd===0&&nr===3){
+    L.drawers=[S.drS,S.drS,S.dr14];L.seq=[['G'],['dr',S.drS],['dr',S.drS],['G'],['dr',S.dr14]];
+  }else{
+    L.warn.push('combinación de frentes sin regla del taller (solo 1 puerta, 2 puertas, 2 gavetas o 3 gavetas); medidas aproximadas.');
+    const gh=S.golaH;
+    if(nd===0){const h=(boxH-gh-nr*g)/nr;L.drawers=Array(nr).fill(h);L.seq=[['G'],...L.drawers.map(x=>['dr',x])];}
+    else{L.drawers=Array(nr).fill(S.drS);L.doorH=boxH-gh-nr*(S.drS+g)-g;L.seq=[['G'],...L.drawers.map(x=>['dr',x]),['door',L.doorH]];}
+  }
+  L.nd=nd;L.nr=L.drawers.length;
+  if(nd>0){
+    if(corner){const vis=c.vis>0?c.vis:c.w/2;L.doorW=vis-g;L.fillerW=c.w-vis-g;L.vis=vis;}
+    else L.doorW=c.w/nd-g;
+    if(L.doorW>600.5)L.warn.push('puerta de '+r1(L.doorW)+' mm: más ancha de 600 mm, conviene usar 2 puertas.');
+  }
+  L.nG=L.seq.filter(x=>x[0]==='G').length;
+  const sumH=L.seq.filter(x=>x[0]!=='G').reduce((a,x)=>a+x[1]+g,0);
+  L.gh=L.nG?(boxH-sumH)/L.nG:0;
+  if(L.nG&&L.gh<0)L.warn.push('los frentes no caben en el alto del gabinete.');
+  return L;
 }
 function cabinetPieces(c,S){
   const t=S.t,tb=S.tb,g=S.gap,gr=S.groove,P=[],W=[];
   const H={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:1,golaM:0};
   const add=(part,mat,a,b,qty,edge)=>{if(qty>0&&a>0&&b>0)P.push({part,mat,a:r1(Math.max(a,b)),b:r1(Math.min(a,b)),qty,edge:r1(edge||0)});else if(qty>0)W.push(c.name+': pieza "'+part+'" con medida no válida');};
-  const isBase=c.kind==='base',boxH=isBase?c.h-S.toe:c.h,inner=c.w-2*t;
+  const isBase=c.kind==='base',boxH=c.h,inner=c.w-2*t;
+  const shelves=c.type==='sink'?0:c.shelves;
   add('Lateral','caja',boxH,c.d,2,boxH);
-  if(isBase){add('Piso','caja',inner,c.d-tb,1,inner);add('Travesaño','caja',inner,S.rail,2,0);add('Zócalo','caja',c.w,S.toe-10,1,c.w);}
+  if(isBase){add('Piso','caja',inner,c.d-tb,1,inner);add('Amarre','caja',inner,S.rail,2,0);}
   else{add('Tapa superior','caja',inner,c.d-tb,1,inner);add('Piso','caja',inner,c.d-tb,1,inner);}
-  add('Repisa','caja',inner-2,c.d-tb-S.setback,c.shelves,inner-2);H.pins+=4*c.shelves;
+  add('Repisa','caja',inner-2,c.d-tb-S.setback,shelves,inner-2);H.pins+=4*shelves;
   const backH=isBase?boxH-t+gr:boxH-2*t+2*gr;
   add('Trasera','fondo',backH,inner+2*gr,1,0);
   const f=frontsLayout(c,S);
-  if(f.nd>0&&f.doorH<=0)W.push(c.name+': la altura de puertas es negativa (hay demasiados cajones para el alto).');
-  if(f.nd>0){add('Puerta','frente',f.doorH,f.doorW,f.nd,2*(f.doorH+f.doorW));H.hinges+=f.nd*(f.doorH<=900?2:f.doorH<=1600?3:4);if(!S.gola)H.handles+=f.nd;}
-  if(f.nr>0){
-    const fw=c.w-g;add('Frente de cajón','frente',f.dfH,fw,f.nr,2*(f.dfH+fw));
+  f.warn.forEach(x=>W.push(c.name+': '+x));
+  if(f.nd>0){add('Puerta','frente',f.doorH,f.doorW,f.nd,2*(f.doorH+f.doorW));H.hinges+=f.nd*(f.doorH<=900?2:3);if(!S.gola)H.handles+=f.nd;}
+  if(f.fillerW>0)add('Relleno esquina (frente ciego)','frente',f.doorH,f.fillerW,1,2*(f.doorH+f.fillerW));
+  const fw=c.w-g;
+  f.drawers.forEach(h=>{
+    add('Frente de cajón','frente',h,fw,1,2*(h+fw));
     const slideL=Math.min(600,Math.max(250,Math.floor((c.d-50)/50)*50));
-    const ext=c.w-2*t-26,bh=Math.min(180,Math.max(70,f.dfH-60));
-    add('Cajón: lado','caja',slideL,bh,2*f.nr,slideL);
-    add('Cajón: frente/trasero','caja',ext-2*t,bh,2*f.nr,ext-2*t);
-    add('Cajón: fondo','fondo',ext-2*t+2*gr,slideL-2*t+2*gr,f.nr,0);
-    H.slides+=f.nr;if(!S.gola)H.handles+=f.nr;
-  }
-  H.golaM+=f.strips*c.w;
+    const ext=c.w-2*t-26,bh=Math.min(254,Math.max(70,h-60));
+    add('Cajón: lado','caja',slideL,bh,2,slideL);
+    add('Cajón: frente/trasero','caja',ext-2*t,bh,2,ext-2*t);
+    add('Cajón: fondo','fondo',ext-2*t+2*gr,slideL-2*t+2*gr,1,0);
+    H.slides+=1;if(!S.gola)H.handles+=1;
+  });
+  H.golaM+=f.nG*c.w;
   if(isBase)H.legs+=c.w>900?6:4;else H.brackets+=2;
   return {P,H,W};
 }
@@ -277,8 +310,9 @@ const SET_SPEC=[
  ['groove','Ranura del fondo','len'],['rail','Ancho de travesaño','len'],
  ['setback','Retiro de repisa','len'],['gap','Luz entre frentes','len'],
  ['Medidas estándar'],
- ['baseH','Alto gabinete bajo (con zócalo)','len'],['baseD','Fondo gabinete bajo','len'],
- ['toe','Alto de zócalo','len'],['drawerFront','Alto frente de cajón (mixtos)','len'],
+ ['baseH','Alto caja gabinete bajo (31")','len'],['baseD','Fondo gabinete bajo','len'],
+ ['toe','Alto de patas (solo dibujo)','len'],['doorBase','Alto puerta de bajo (29 1/2")','len'],
+ ['dr14','Alto frente gaveta grande (14")','len'],['drS','Alto gavetas chicas (6 7/8")','len'],
  ['upH','Alto gabinete alto','len'],['upD','Fondo gabinete alto','len'],
  ['upBottom','Altura piso→base del alto','len'],['wallH','Alto de pared','len'],
  ['Hoja de tablero'],
@@ -310,7 +344,9 @@ function cabRow(w,row,c,i,n){
   const a='data-w="'+w.id+'" data-r="'+row+'" data-c="'+c.id+'"';
   const L=f=>'<td><input class="num len" '+a+' data-f="'+f+'" value="'+esc(fmtI(c[f]))+'"></td>';
   const N=f=>'<td><input class="num" type="number" min="0" '+a+' data-f="'+f+'" value="'+c[f]+'" style="width:40px"></td>';
-  return '<tr><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+L('w')+L('h')+L('d')+N('doors')+N('drawers')+N('shelves')+
+  const T='<td><select '+a+' data-f="type">'+[['normal','Normal'],['sink','Fregadero'],['corner','Esquina']].map(o=>'<option value="'+o[0]+'"'+(c.type===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td>';
+  const V='<td><input class="num len" '+a+' data-f="vis" '+(c.type==='corner'?'':'disabled')+' value="'+esc(c.vis?fmtI(c.vis):'')+'" title="Ancho de la parte visible (puerta) de la esquina"></td>';
+  return '<tr><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+T+L('w')+L('h')+L('d')+N('doors')+N('drawers')+N('shelves')+V+
    '<td style="white-space:nowrap"><button class="sm" '+a+' data-a="left" '+(i===0?'disabled':'')+'>◀</button><button class="sm" '+a+' data-a="right" '+(i===n-1?'disabled':'')+'>▶</button><button class="sm" '+a+' data-a="dup">⧉</button><button class="sm del" '+a+' data-a="del">✕</button></td></tr>';
 }
 function rowTable(w,row){
@@ -318,8 +354,8 @@ function rowTable(w,row){
   const pre=PRESETS.filter(p=>p.kind===row).map((p,i)=>'<option value="'+PRESETS.indexOf(p)+'">'+p.l+'</option>').join('');
   return '<div class="rowtitle"><span>'+lbl+' <span class="info" id="info-'+w.id+'-'+row+'"></span></span>'+
     '<span><select data-addp="'+w.id+'" data-r="'+row+'"><option value="">+ Agregar…</option>'+pre+'<option value="x">Personalizado</option></select></span></div>'+
-    '<div class="edw"><table class="ed"><thead><tr><th>Nom.</th><th>Ancho</th><th>Alto</th><th>Fondo</th><th>Pta</th><th>Caj</th><th>Rep</th><th></th></tr></thead><tbody>'+
-    (arr.length?arr.map((c,i)=>cabRow(w,row,c,i,arr.length)).join(''):'<tr><td colspan="8" class="note">Sin gabinetes.</td></tr>')+'</tbody></table></div>';
+    '<div class="edw"><table class="ed"><thead><tr><th>Nom.</th><th>Tipo</th><th>Ancho</th><th>Alto</th><th>Fondo</th><th>Pta</th><th>Caj</th><th>Rep</th><th>Vis.</th><th></th></tr></thead><tbody>'+
+    (arr.length?arr.map((c,i)=>cabRow(w,row,c,i,arr.length)).join(''):'<tr><td colspan="10" class="note">Sin gabinetes.</td></tr>')+'</tbody></table></div>';
 }
 function renderEditor(){
   $('#editor').innerHTML=state.walls.map(w=>
@@ -348,6 +384,10 @@ $('#editor').addEventListener('change',e=>{
   const f=el.dataset.f;if(!f)return;
   const w=state.walls.find(x=>x.id===el.dataset.w);if(!w)return;
   const tgt=el.dataset.c?w[el.dataset.r].find(c=>c.id===el.dataset.c):w;
+  if(f==='type'){tgt.type=el.value;
+    if(el.value==='corner'){tgt.doors=1;tgt.drawers=0;if(!tgt.vis)tgt.vis=Math.round(tgt.w/2);}
+    if(el.value==='sink'){tgt.drawers=0;tgt.shelves=0;if(!tgt.doors)tgt.doors=2;}
+    renderEditor();refresh();return;}
   if(f==='name')tgt[f]=el.value;
   else if(el.classList.contains('len')){tgt[f]=parseLen(el.value);el.value=fmtI(tgt[f]);}
   else tgt[f]=Math.max(0,parseInt(el.value)||0);
@@ -385,24 +425,29 @@ function wallSVG(w){
   const draw=(row)=>{
     let x=0;
     w[row].forEach((c,i)=>{
-      const f=frontsLayout(c,S),top=row==='base'?H-c.h:H-S.upBottom-c.h,bodyH=row==='base'?c.h-S.toe:c.h;
+      const f=frontsLayout(c,S),top=row==='base'?H-S.toe-c.h:H-S.upBottom-c.h,bodyH=c.h;
       const over=x+c.w>w.length+0.5,col=over?'#e8b4b0':'#d9b98c';
       s+='<rect x="'+x+'" y="'+top+'" width="'+c.w+'" height="'+bodyH+'" fill="'+col+'" stroke="#4a3a24" stroke-width="5"/>';
       if(row==='base')s+='<rect x="'+x+'" y="'+(H-S.toe)+'" width="'+c.w+'" height="'+S.toe+'" fill="#555"/>';
-      const g=S.gap,gh=f.gh,gola=S.gola;let y=top+g/2;
-      const strip=(yy,col)=>'<rect x="'+x+'" y="'+yy+'" width="'+c.w+'" height="'+gh+'" fill="#2a2a2a"/><rect x="'+x+'" y="'+yy+'" width="'+c.w+'" height="'+(gh*0.3)+'" fill="#777"/>';
-      if(gola&&row==='base'&&f.nr===0)y=top+gh;
-      if(gola&&row==='base'&&f.nd===0&&0)y=y;
-      for(let d=0;d<f.nr;d++){
-        if(gola&&row==='base'){s+=strip(y-g/2);y+=gh;}
-        s+='<rect x="'+(x+g/2)+'" y="'+y+'" width="'+(c.w-g)+'" height="'+f.dfH+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/>';
-        if(!gola)s+='<line x1="'+(x+c.w/2-40)+'" y1="'+(y+f.dfH/2)+'" x2="'+(x+c.w/2+40)+'" y2="'+(y+f.dfH/2)+'" stroke="#222" stroke-width="8"/>';
-        y+=f.dfH+g;}
-      if(gola&&row==='base'&&f.nr===0)s+=strip(top);
-      for(let d=0;d<f.nd;d++){const dx=x+g/2+d*(f.doorW+g);s+='<rect x="'+dx+'" y="'+y+'" width="'+f.doorW+'" height="'+f.doorH+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/>';
-        if(!gola){const hx=f.nd===1?dx+f.doorW-30:(d%2===0?dx+f.doorW-30:dx+30);s+='<line x1="'+hx+'" y1="'+(row==='base'?y+60:y+f.doorH-160)+'" x2="'+hx+'" y2="'+(row==='base'?y+160:y+f.doorH-60)+'" stroke="#222" stroke-width="8"/>';}}
-      if(gola&&row==='upper')s+=strip(top+bodyH-gh);
-      s+='<text x="'+(x+c.w/2)+'" y="'+(top-18)+'" font-size="44" text-anchor="middle" fill="#222">'+esc(c.name)+' · '+fmt(c.w)+'</text>';
+      const g=S.gap,gola=S.gola;let y=top;
+      const strip=(yy,hh)=>'<rect x="'+x+'" y="'+yy+'" width="'+c.w+'" height="'+hh+'" fill="#2a2a2a"/><rect x="'+x+'" y="'+yy+'" width="'+c.w+'" height="'+(hh*0.25)+'" fill="#777"/>';
+      for(const it of f.seq){
+        if(it[0]==='G'){if(gola)s+=strip(y,f.gh);y+=f.gh;}
+        else if(it[0]==='dr'){
+          s+='<rect x="'+(x+g/2)+'" y="'+y+'" width="'+(c.w-g)+'" height="'+it[1]+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/>';
+          if(!gola)s+='<line x1="'+(x+c.w/2-40)+'" y1="'+(y+it[1]/2)+'" x2="'+(x+c.w/2+40)+'" y2="'+(y+it[1]/2)+'" stroke="#222" stroke-width="8"/>';
+          y+=it[1]+g;
+        }else{
+          const x0=c.type==='corner'?x+c.w-f.vis:x;
+          if(c.type==='corner')s+='<rect x="'+(x+g/2)+'" y="'+y+'" width="'+f.fillerW+'" height="'+it[1]+'" fill="#cdbb9a" stroke="#4a3a24" stroke-width="3" stroke-dasharray="14 8"/>';
+          for(let d=0;d<f.nd;d++){const dx=x0+g/2+d*(f.doorW+g);
+            s+='<rect x="'+dx+'" y="'+y+'" width="'+f.doorW+'" height="'+it[1]+'" fill="#e8cfa6" stroke="#4a3a24" stroke-width="3"/>';
+            if(!gola){const hx=f.nd===1?dx+f.doorW-30:(d%2===0?dx+f.doorW-30:dx+30);s+='<line x1="'+hx+'" y1="'+(row==='base'?y+60:y+it[1]-160)+'" x2="'+hx+'" y2="'+(row==='base'?y+160:y+it[1]-60)+'" stroke="#222" stroke-width="8"/>';}}
+          if(c.type==='sink'){const cx=x+c.w/2,cy=y+it[1]/2;s+='<text x="'+cx+'" y="'+cy+'" font-size="40" text-anchor="middle" fill="#6b5a3c">FREGADERO</text>';}
+          y+=it[1]+g;
+        }
+      }
+      s+='<text x="'+(x+c.w/2)+'" y="'+(top-18)+'" font-size="44" text-anchor="middle" fill="#222">'+esc(c.name)+(c.type==='corner'?' (esq.)':'')+' · '+fmt(c.w)+'</text>';
       x+=c.w;
     });
   };
