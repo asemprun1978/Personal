@@ -13,6 +13,7 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 - Más de 900 mm de alto de puerta = 3 bisagras.
 
 ## Altos
+- Todos los altos miden 34 1/2" (876.3 mm) de alto.
 - Alto de puerta = alto del gabinete − 3 mm. Gola abajo.
 
 ## Gola
