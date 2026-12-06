@@ -7,6 +7,7 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 - 1 puerta: 29 1/2" (749.3 mm) de alto x (ancho − 3 mm).
 - 2 puertas: 29 1/2" x (ancho/2 − 3 mm) cada una. El usuario indica 1 o 2 puertas; no se decide por el ancho.
 - 2 gavetas: 2 frentes de 14" (355.6 mm) x (ancho − 3 mm), con una gola intermedia entre ellos y una gola arriba.
+- Solo se usan 4 frentes: 1 puerta, 2 puertas, 2 gavetas o 3 gavetas (siempre con gola). No existe la combinación puertas + gaveta.
 - 3 gavetas: 14" abajo, gola intermedia, 2 frentes chicos de 6 7/8" (174.6 mm; el usuario a veces usa 6, 7 u 8") y gola arriba.
 - Ninguna puerta más ancha de 600 mm: avisar.
 - Más de 900 mm de alto de puerta = 3 bisagras.

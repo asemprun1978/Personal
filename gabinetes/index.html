@@ -19,7 +19,7 @@ button.sm{padding:2px 7px;font-size:12px}
 button.del{color:var(--bad)}
 header button{background:#3d362d;color:#fff;border-color:#5a5044}
 header button.pri{background:var(--acc)}
-main{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:14px;padding:14px;align-items:start}
+main{display:grid;grid-template-columns:minmax(420px,600px) 1fr;gap:14px;padding:14px;align-items:start}
 @media(max-width:1000px){main{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 8px}
@@ -344,9 +344,13 @@ function cabRow(w,row,c,i,n){
   const a='data-w="'+w.id+'" data-r="'+row+'" data-c="'+c.id+'"';
   const L=f=>'<td><input class="num len" '+a+' data-f="'+f+'" value="'+esc(fmtI(c[f]))+'"></td>';
   const N=f=>'<td><input class="num" type="number" min="0" '+a+' data-f="'+f+'" value="'+c[f]+'" style="width:40px"></td>';
+  const cur=c.drawers>0&&c.doors===0?c.drawers+'g':c.doors+'p';
+  const opts=c.type==='corner'?[['1p','1 puerta']]:c.kind==='upper'||c.type==='sink'?[['1p','1 puerta'],['2p','2 puertas']]:[['1p','1 puerta'],['2p','2 puertas'],['2g','2 gavetas'],['3g','3 gavetas']];
+  if(!opts.some(o=>o[0]===cur))opts.push([cur,'⚠ combinación no usada ('+c.doors+'p+'+c.drawers+'g)']);
+  const F='<td><select '+a+' data-f="front">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td>';
   const T='<td><select '+a+' data-f="type">'+[['normal','Normal'],['sink','Fregadero'],['corner','Esquina']].map(o=>'<option value="'+o[0]+'"'+(c.type===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td>';
   const V='<td><input class="num len" '+a+' data-f="vis" '+(c.type==='corner'?'':'disabled')+' value="'+esc(c.vis?fmtI(c.vis):'')+'" title="Ancho de la parte visible (puerta) de la esquina"></td>';
-  return '<tr><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+T+L('w')+L('h')+L('d')+N('doors')+N('drawers')+N('shelves')+V+
+  return '<tr><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+T+L('w')+L('h')+L('d')+F+N('shelves')+V+
    '<td style="white-space:nowrap"><button class="sm" '+a+' data-a="left" '+(i===0?'disabled':'')+'>◀</button><button class="sm" '+a+' data-a="right" '+(i===n-1?'disabled':'')+'>▶</button><button class="sm" '+a+' data-a="dup">⧉</button><button class="sm del" '+a+' data-a="del">✕</button></td></tr>';
 }
 function rowTable(w,row){
@@ -354,8 +358,8 @@ function rowTable(w,row){
   const pre=PRESETS.filter(p=>p.kind===row).map((p,i)=>'<option value="'+PRESETS.indexOf(p)+'">'+p.l+'</option>').join('');
   return '<div class="rowtitle"><span>'+lbl+' <span class="info" id="info-'+w.id+'-'+row+'"></span></span>'+
     '<span><select data-addp="'+w.id+'" data-r="'+row+'"><option value="">+ Agregar…</option>'+pre+'<option value="x">Personalizado</option></select></span></div>'+
-    '<div class="edw"><table class="ed"><thead><tr><th>Nom.</th><th>Tipo</th><th>Ancho</th><th>Alto</th><th>Fondo</th><th>Pta</th><th>Caj</th><th>Rep</th><th>Vis.</th><th></th></tr></thead><tbody>'+
-    (arr.length?arr.map((c,i)=>cabRow(w,row,c,i,arr.length)).join(''):'<tr><td colspan="10" class="note">Sin gabinetes.</td></tr>')+'</tbody></table></div>';
+    '<div class="edw"><table class="ed"><thead><tr><th>Nom.</th><th>Tipo</th><th>Ancho</th><th>Alto</th><th>Fondo</th><th>Frente</th><th>Rep</th><th>Vis.</th><th></th></tr></thead><tbody>'+
+    (arr.length?arr.map((c,i)=>cabRow(w,row,c,i,arr.length)).join(''):'<tr><td colspan="9" class="note">Sin gabinetes.</td></tr>')+'</tbody></table></div>';
 }
 function renderEditor(){
   $('#editor').innerHTML=state.walls.map(w=>
@@ -384,6 +388,7 @@ $('#editor').addEventListener('change',e=>{
   const f=el.dataset.f;if(!f)return;
   const w=state.walls.find(x=>x.id===el.dataset.w);if(!w)return;
   const tgt=el.dataset.c?w[el.dataset.r].find(c=>c.id===el.dataset.c):w;
+  if(f==='front'){const m=el.value.match(/^(\d)([pg])$/);if(m){tgt.doors=m[2]==='p'?+m[1]:0;tgt.drawers=m[2]==='g'?+m[1]:0;if(m[2]==='g')tgt.shelves=0;}renderEditor();refresh();return;}
   if(f==='type'){tgt.type=el.value;
     if(el.value==='corner'){tgt.doors=1;tgt.drawers=0;if(!tgt.vis)tgt.vis=Math.round(tgt.w/2);}
     if(el.value==='sink'){tgt.drawers=0;tgt.shelves=0;if(!tgt.doors)tgt.doors=2;}
