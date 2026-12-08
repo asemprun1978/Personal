@@ -54,6 +54,14 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:10px}
 .note{font-size:12px;color:var(--mut)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.cn{font-weight:700;color:var(--acc2);text-align:center;width:24px}
+.gh td{background:#f3ece0;font-weight:700;font-size:12px}
+.mut{color:var(--mut)}
+tr[data-k]{cursor:pointer}tr[data-k]:hover td{background:#fff6e6}
+tr.cut td{text-decoration:line-through;color:#999}
+tr.cut td.x{color:#d00;font-weight:700;text-decoration:none;font-size:16px}
+tr.part td.x{color:var(--acc2);font-size:12px}
+@media print{header,section:first-child,.tabs,#bClr,#bCopy{display:none!important}main{display:block}}
 </style>
 </head>
 <body>
@@ -64,6 +72,8 @@ tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
     <button id="bRep" class="pri">⬇ Reporte completo (HTML)</button>
     <button id="bSave">💾 Guardar proyecto</button>
     <button id="bLoad">📂 Abrir proyecto</button>
+    <button id="bPdf">Guardar PDF</button>
+    <button id="bPrint">Imprimir</button>
     <button id="bNew">Nuevo</button>
     <input type="file" id="fLoad" accept=".json,application/json" hidden>
   </div>
@@ -120,7 +130,7 @@ const PRESETS=[
  {l:'Esquina ciega alto 600',kind:'upper',type:'corner',w:600,doors:1,drawers:0,shelves:2,vis:300}
 ];
 function starter(){
-  state={settings:DEF_SETTINGS(),walls:[]};
+  state={settings:DEF_SETTINGS(),walls:[],cut:[]};
   const w={id:uid(),name:'Pared A',length:3000,base:[],upper:[]};
   w.base.push(newCab('base',{name:'B1',w:800,doors:2,shelves:1}));
   w.base.push(newCab('base',{name:'B2',w:600,doors:0,drawers:3,shelves:0}));
@@ -135,6 +145,7 @@ let tab='view', consolidated=false;
 function loadLocal(){try{const j=localStorage.getItem('gab_proj_v1');if(j)return JSON.parse(j);}catch(e){}return null;}
 function saveLocal(){try{localStorage.setItem('gab_proj_v1',JSON.stringify(state));}catch(e){}}
 function fix(s){
+  s.cut=s.cut||[];
   if(s.settings&&s.settings.unit==='mm'&&!s.settings.u2){s.settings.unit='both';}
   if(s.settings)s.settings.u2=1;
   if(s.settings&&!s.settings.v3){Object.assign(s.settings,{t:19,baseH:787.4,golaH:38.1,doorBase:749.3,dr14:355.6,drS:174.6,v3:1});
@@ -163,6 +174,14 @@ function parseLen(s){
   return tot*25.4;
 }
 const money=n=>state.settings.currency+n.toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ===== numeración: Gab. 1..N (por pared: bajos de izq. a der., luego altos) ===== */
+function numberCabs(){let n=0;for(const w of state.walls)for(const row of ['base','upper'])for(const c of w[row])c._n=++n;}
+const LET=['A','B','C','D','E','F'];
+function frontText(c){
+  const f=c.drawers>0&&c.doors===0?c.drawers+' gavetas':c.doors+(c.doors===1?' puerta':' puertas');
+  return c.type==='corner'?'Esquina ciega · '+f:c.type==='sink'?'Fregadero · '+f:f;
+}
 
 /* ===== cálculo de un gabinete ===== */
 function frontsLayout(c,S){
@@ -215,13 +234,14 @@ function cabinetPieces(c,S){
   if(f.nd>0){add('Puerta','frente',f.doorH,f.doorW,f.nd,2*(f.doorH+f.doorW));H.hinges+=f.nd*(f.doorH<=900?2:3);if(!S.gola)H.handles+=f.nd;}
   if(f.fillerW>0)add('Relleno esquina (frente ciego)','frente',f.doorH,f.fillerW,1,2*(f.doorH+f.fillerW));
   const fw=c.w-g;
-  f.drawers.forEach(h=>{
-    add('Frente de cajón','frente',h,fw,1,2*(h+fw));
+  f.drawers.forEach((h,di)=>{
+    const L=LET[di];
+    add('Frente '+L,'frente',h,fw,1,2*(h+fw));
     // Gaveta Metal Box (DTC Majestar): costados metálicos; solo llevan de madera el respaldo y el fondo (5/8")
     const slideL=Math.min(600,Math.max(250,Math.floor((c.d-t-50)/50)*50));
     const bw=inner-S.mbW,backH=h>=250?S.backLg:S.backSm;
-    add('Cajón Metal Box: respaldo','fondo',bw,backH,1,0);
-    add('Cajón Metal Box: fondo','fondo',bw,slideL-S.mbOff,1,0);
+    add('Gaveta '+L+': respaldo','fondo',bw,backH,1,0);
+    add('Gaveta '+L+': fondo','fondo',bw,slideL-S.mbOff,1,0);
     H.slides+=1;if(!S.gola)H.handles+=1;
   });
   H.golaM+=f.nG*c.w;
@@ -234,7 +254,7 @@ function pack(pieces,S){
   const L=S.sheetL-2*S.trim,Wd=S.sheetW-2*S.trim,k=S.kerf;
   const items=[];let big=[];
   for(const p of pieces)for(let i=0;i<p.qty;i++){
-    const it={len:p.a,cr:p.b,label:p.cab+' · '+p.part,ci:p.ci};
+    const it={len:p.a,cr:p.b,label:'Gab. '+p.n+' · '+p.part,ci:p.ci,n:p.n,key:p.id+'#'+i};
     if(it.len>L||it.cr>Wd){big.push(it);continue;}
     items.push(it);
   }
@@ -260,6 +280,8 @@ let R=null;
 function compute(){
   const S=state.settings,pr=S.price;
   const pieces=[],hw={hinges:0,slides:0,handles:0,legs:0,brackets:0,pins:0,kits:0,golaM:0},warns=[];
+  numberCabs();
+  const cabs=[];
   let nCab=0,ci=0,ctopLen=0;
   for(const w of state.walls){
     for(const row of ['base','upper']){
@@ -267,7 +289,8 @@ function compute(){
       for(const c of w[row]){
         nCab++;ci++;sum+=c.w;
         const r=cabinetPieces(c,S);
-        r.P.forEach(p=>pieces.push(Object.assign(p,{wall:w.name,row,cab:c.name||('#'+nCab),ci})));
+        cabs.push({n:c._n,name:c.name||('#'+c._n),wall:w.name,row,w:c.w,h:c.h,d:c.d,front:frontText(c)});
+        r.P.forEach(p=>pieces.push(Object.assign(p,{wall:w.name,row,cab:c.name||('#'+nCab),ci,n:c._n,id:c._n+'|'+p.part+'|'+p.a+'x'+p.b})));
         for(const k in hw)hw[k]+=r.H[k];
         warns.push(...r.W);
         if(row==='base')ctopLen+=c.w;
@@ -301,7 +324,7 @@ function compute(){
   lines.push({g:'Mano de obra',n:'Fabricación e instalación por gabinete',q:nCab,u:'gab.',p:pr.labor});
   lines.forEach(l=>l.t=l.q*l.p);
   const sub=lines.reduce((a,l)=>a+l.t,0),mg=sub*pr.margin/100;
-  R={pieces,hw,warns,packs,mats,edgeMm,edgeM,lines,sub,mg,total:sub+mg,nCab,ctopM,
+  R={cabs,pieces,hw,warns,packs,mats,edgeMm,edgeM,lines,sub,mg,total:sub+mg,nCab,ctopM,
      pcs:pieces.reduce((a,p)=>a+p.qty,0)};
 }
 
@@ -357,7 +380,7 @@ function cabRow(w,row,c,i,n){
   const F='<td><select '+a+' data-f="front">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td>';
   const T='<td><select '+a+' data-f="type">'+[['normal','Normal'],['sink','Fregadero'],['corner','Esquina']].map(o=>'<option value="'+o[0]+'"'+(c.type===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></td>';
   const V='<td><input class="num len" '+a+' data-f="vis" '+(c.type==='corner'?'':'disabled')+' value="'+esc(c.vis?fmtI(c.vis):'')+'" title="Ancho de la parte visible (puerta) de la esquina"></td>';
-  return '<tr><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+T+L('w')+L('h')+L('d')+F+N('shelves')+V+
+  return '<tr><td class="cn">'+c._n+'</td><td><input '+a+' data-f="name" value="'+esc(c.name)+'" style="width:48px"></td>'+T+L('w')+L('h')+L('d')+F+N('shelves')+V+
    '<td style="white-space:nowrap"><button class="sm" '+a+' data-a="left" '+(i===0?'disabled':'')+'>◀</button><button class="sm" '+a+' data-a="right" '+(i===n-1?'disabled':'')+'>▶</button><button class="sm" '+a+' data-a="dup">⧉</button><button class="sm del" '+a+' data-a="del">✕</button></td></tr>';
 }
 function rowTable(w,row){
@@ -365,10 +388,11 @@ function rowTable(w,row){
   const pre=PRESETS.filter(p=>p.kind===row).map((p,i)=>'<option value="'+PRESETS.indexOf(p)+'">'+p.l+'</option>').join('');
   return '<div class="rowtitle"><span>'+lbl+' <span class="info" id="info-'+w.id+'-'+row+'"></span></span>'+
     '<span><select data-addp="'+w.id+'" data-r="'+row+'"><option value="">+ Agregar…</option>'+pre+'<option value="x">Personalizado</option></select></span></div>'+
-    '<div class="edw"><table class="ed"><thead><tr><th>Nom.</th><th>Tipo</th><th>Ancho</th><th>Alto</th><th>Fondo</th><th>Frente</th><th>Rep</th><th>Vis.</th><th></th></tr></thead><tbody>'+
-    (arr.length?arr.map((c,i)=>cabRow(w,row,c,i,arr.length)).join(''):'<tr><td colspan="9" class="note">Sin gabinetes.</td></tr>')+'</tbody></table></div>';
+    '<div class="edw"><table class="ed"><thead><tr><th>#</th><th>Nom.</th><th>Tipo</th><th>Ancho</th><th>Alto</th><th>Fondo</th><th>Frente</th><th>Rep</th><th>Vis.</th><th></th></tr></thead><tbody>'+
+    (arr.length?arr.map((c,i)=>cabRow(w,row,c,i,arr.length)).join(''):'<tr><td colspan="10" class="note">Sin gabinetes.</td></tr>')+'</tbody></table></div>';
 }
 function renderEditor(){
+  numberCabs();
   $('#editor').innerHTML=state.walls.map(w=>
    '<div class="card"><div class="wallhead"><label>Pared<input data-w="'+w.id+'" data-f="name" value="'+esc(w.name)+'" style="width:130px"></label>'+
    '<label>Largo de pared<input class="len" data-w="'+w.id+'" data-f="length" value="'+esc(fmtI(w.length))+'" style="width:100px"></label>'+
@@ -460,7 +484,7 @@ function wallSVG(w){
         }
       }
       if(gola&&row==='upper')s+=strip(top+bodyH-S.golaH,S.golaH);
-      s+='<text x="'+(x+c.w/2)+'" y="'+(top-18)+'" font-size="44" text-anchor="middle" fill="#222">'+esc(c.name)+(c.type==='corner'?' (esq.)':'')+' · '+fmt(c.w)+'</text>';
+      s+='<text x="'+(x+c.w/2)+'" y="'+(top-18)+'" font-size="44" text-anchor="middle" fill="#222">'+'#'+c._n+' '+esc(c.name)+(c.type==='corner'?' (esq.)':'')+' · '+fmt(c.w)+'</text>';
       x+=c.w;
     });
   };
@@ -473,45 +497,58 @@ function viewHTML(){
   return state.walls.map(w=>'<div class="card"><h2>Elevación: '+esc(w.name)+'</h2><div class="svgwrap">'+wallSVG(w)+'</div></div>').join('');
 }
 const dim=(a,b)=>fmt(a)+' × '+fmt(b);
-function cutsHTML(cons){
-  const rows=R.pieces;let h='';
-  const matNames=R.mats;
+const cutSet=()=>new Set(state.cut||[]);
+function toggleInst(k){const a=state.cut=state.cut||[];const i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);}
+function toggleRow(id,q){const a=state.cut=state.cut||[];const keys=[...Array(q)].map((_,i)=>id+'#'+i);const all=keys.every(k=>a.includes(k));state.cut=a.filter(k=>!keys.includes(k));if(!all)state.cut.push(...keys);}
+function cutsHTML(cons,live){
+  const matNames=R.mats,cs=cutSet();let h='';
   if(cons){
     const m=new Map();
-    rows.forEach(p=>{const k=p.mat+'|'+p.a+'|'+p.b+'|'+p.part;const o=m.get(k)||{mat:p.mat,part:p.part,a:p.a,b:p.b,qty:0,edge:p.edge};o.qty+=p.qty;m.set(k,o);});
-    const arr=[...m.values()].sort((x,y)=>x.mat.localeCompare(y.mat)||y.a-x.a);
-    h+='<table><thead><tr><th>Material</th><th>Pieza</th><th class="n">Largo × Ancho</th><th class="n">Cant.</th></tr></thead><tbody>'+
-      arr.map(o=>'<tr><td>'+matNames[o.mat]+'</td><td>'+esc(o.part)+'</td><td class="n">'+dim(o.a,o.b)+'</td><td class="n">'+o.qty+'</td></tr>').join('')+'</tbody></table>';
-  }else{
-    h+='<table><thead><tr><th>Pared</th><th>Gab.</th><th>Pieza</th><th>Material</th><th class="n">Largo × Ancho</th><th class="n">Cant.</th><th class="n">Canto (m)</th></tr></thead><tbody>'+
-      rows.map(p=>'<tr><td>'+esc(p.wall)+'</td><td>'+esc(p.cab)+'</td><td>'+esc(p.part)+'</td><td>'+matNames[p.mat]+'</td><td class="n">'+dim(p.a,p.b)+'</td><td class="n">'+p.qty+'</td><td class="n">'+r1(p.edge*p.qty/1000)+'</td></tr>').join('')+'</tbody></table>';
+    R.pieces.forEach(p=>{const nm=p.part.replace(/ [A-F]\b/,'');const k=p.mat+'|'+p.a+'|'+p.b+'|'+nm;const o=m.get(k)||{mat:p.mat,part:nm,a:p.a,b:p.b,qty:0,cabs:new Set()};o.qty+=p.qty;o.cabs.add(p.n);m.set(k,o);});
+    const arr=[...m.values()].sort((x,y)=>x.mat.localeCompare(y.mat)||y.a-x.a||y.b-x.b);
+    h+='<table><thead><tr><th>Material</th><th>Pieza</th><th class="n">Largo × Ancho</th><th class="n">Cant.</th><th>Gabinetes</th></tr></thead><tbody>'+
+      arr.map(o=>'<tr><td>'+matNames[o.mat]+'</td><td>'+esc(o.part)+'</td><td class="n">'+dim(o.a,o.b)+'</td><td class="n">'+o.qty+'</td><td>'+[...o.cabs].sort((x,y)=>x-y).join(', ')+'</td></tr>').join('')+'</tbody></table>';
+    return h;
   }
-  return h;
+  h+='<table><thead><tr><th style="width:34px"></th><th>Pieza</th><th>Material</th><th class="n">Largo × Ancho</th><th class="n">Cant.</th><th class="n">Canto (m)</th></tr></thead><tbody>';
+  for(const c of R.cabs){
+    h+='<tr class="gh"><td colspan="6">Gabinete '+c.n+' — '+esc(c.name)+' · '+esc(c.wall)+' · '+(c.row==='base'?'Bajo':'Alto')+' · '+fmt(c.w)+' × '+fmt(c.h)+' × '+fmt(c.d)+' · '+esc(c.front)+'</td></tr>';
+    R.pieces.filter(p=>p.n===c.n).forEach(p=>{
+      const done=[...Array(p.qty)].filter((_,i)=>cs.has(p.id+'#'+i)).length;
+      const cls=done===p.qty?'cut':done>0?'part':'';
+      h+='<tr class="'+cls+'"'+(live?' data-k="'+esc(p.id)+'" data-q="'+p.qty+'"':'')+'><td class="x">'+(done===p.qty?'✕':done>0?done+'/'+p.qty:'')+'</td><td>'+esc(p.part)+' <span class="mut">· Gab. '+p.n+'</span></td><td>'+matNames[p.mat]+'</td><td class="n">'+dim(p.a,p.b)+'</td><td class="n">'+p.qty+'</td><td class="n">'+r1(p.edge*p.qty/1000)+'</td></tr>';
+    });
+  }
+  return h+'</tbody></table>';
 }
 function cutsTab(){
   return '<div class="card"><h2>Despiece</h2><div class="row"><label><input type="checkbox" id="chCons" '+(consolidated?'checked':'')+'> Consolidar piezas iguales</label>'+
-    '<button id="bCopy">Copiar CSV</button></div><div class="note" style="margin-bottom:6px">Medidas: largo × ancho en '+unitName()+'. El largo es la dimensión mayor (veta a lo largo de la hoja). Canto = tapacanto en bordes visibles.</div>'+
-    cutsHTML(consolidated)+'</div>';
+    '<button id="bCopy">Copiar CSV</button>'+(state.cut&&state.cut.length?'<button id="bClr">Quitar todas las ✕</button>':'')+'</div><div class="note" style="margin-bottom:6px">Medidas: largo × ancho en '+unitName()+'. Cada pieza lleva el número del gabinete al que pertenece; los frentes y las piezas de gaveta se marcan A, B, C de arriba hacia abajo. <b>Toca una pieza</b> (aquí o en el plano de corte) para marcarla con ✕ roja como ya cortada; toca otra vez para quitarla.</div>'+
+    cutsHTML(consolidated,!consolidated)+'</div>';
 }
-function sheetSVG(sh,S,idx){
+function sheetSVG(sh,S,live){
+  const cs=cutSet();
   let s='<svg viewBox="0 0 '+S.sheetL+' '+S.sheetW+'" style="width:100%;min-width:480px;display:block" font-family="system-ui,sans-serif"><rect width="'+S.sheetL+'" height="'+S.sheetW+'" fill="#f1ece0" stroke="#555" stroke-width="6"/>';
   sh.items.forEach(it=>{
-    const x=S.trim+it.x,y=S.trim+it.y,hue=(it.ci*47)%360;
-    s+='<rect x="'+x+'" y="'+y+'" width="'+it.len+'" height="'+it.cr+'" fill="hsl('+hue+',55%,78%)" stroke="#333" stroke-width="2"/>';
-    if(it.cr>70&&it.len>190)s+='<text x="'+(x+it.len/2)+'" y="'+(y+it.cr/2+10)+'" font-size="'+(it.cr>110?34:26)+'" text-anchor="middle" fill="#222">'+fmt(it.len)+'×'+fmt(it.cr)+'</text>';
+    const x=S.trim+it.x,y=S.trim+it.y,hue=(it.ci*47)%360,done=cs.has(it.key);
+    s+='<g'+(live?' data-ik="'+esc(it.key)+'" style="cursor:pointer"':'')+'><rect x="'+x+'" y="'+y+'" width="'+it.len+'" height="'+it.cr+'" fill="hsl('+hue+',55%,78%)" fill-opacity="'+(done?0.45:1)+'" stroke="#333" stroke-width="2"/>';
+    if(it.cr>70&&it.len>230)s+='<text x="'+(x+it.len/2)+'" y="'+(y+it.cr/2+10)+'" font-size="'+(it.cr>110?34:26)+'" text-anchor="middle" fill="#222">#'+it.n+' · '+r1(it.len)+'×'+r1(it.cr)+'</text>';
+    else if(it.cr>40&&it.len>120)s+='<text x="'+(x+it.len/2)+'" y="'+(y+it.cr/2+9)+'" font-size="24" text-anchor="middle" fill="#222">#'+it.n+'</text>';
+    if(done)s+='<line x1="'+x+'" y1="'+y+'" x2="'+(x+it.len)+'" y2="'+(y+it.cr)+'" stroke="#d00" stroke-width="10"/><line x1="'+x+'" y1="'+(y+it.cr)+'" x2="'+(x+it.len)+'" y2="'+y+'" stroke="#d00" stroke-width="10"/>';
+    s+='</g>';
   });
   return s+'</svg>';
 }
-function sheetsTab(){
+function sheetsTab(live){
   const S=state.settings;let h='';
   for(const m in R.mats){
     const p=R.packs[m];
     h+='<div class="card"><h2>'+R.mats[m]+' — '+p.sheets.length+' hoja(s) · aprovechamiento '+Math.round(p.util*100)+'%</h2>';
     if(!p.sheets.length)h+='<div class="note">Sin piezas.</div>';
-    p.sheets.forEach((sh,i)=>{h+='<div class="note">Hoja '+(i+1)+'</div><div class="svgwrap">'+sheetSVG(sh,S,i)+'</div>';});
+    p.sheets.forEach((sh,i)=>{h+='<div class="note">Hoja '+(i+1)+'</div><div class="svgwrap">'+sheetSVG(sh,S,live)+'</div>';});
     h+='</div>';
   }
-  return '<div class="note" style="margin-bottom:8px">Plano de corte estimado (acomodo por franjas, veta a lo largo). Es una estimación para cotizar; tu optimizador de corte puede ahorrar más hojas.</div>'+h;
+  return '<div class="note" style="margin-bottom:8px">Plano de corte estimado (acomodo por franjas, veta a lo largo). Cada pieza lleva el número de su gabinete (#). <b>Toca una pieza</b> para marcarla con ✕ roja como ya cortada. Es una estimación para cotizar; tu optimizador de corte puede ahorrar más hojas.</div>'+h;
 }
 function costHTML(){
   const g={};R.lines.forEach(l=>{(g[l.g]=g[l.g]||[]).push(l);});
@@ -537,18 +574,25 @@ const TABS=[['view','Vista'],['cuts','Despiece'],['sheets','Plano de corte'],['c
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('');}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;renderTabs();renderOut();}};
 function renderOut(){
-  const body=tab==='view'?viewHTML():tab==='cuts'?cutsTab():tab==='sheets'?sheetsTab():costTab();
+  const body=tab==='view'?viewHTML():tab==='cuts'?cutsTab():tab==='sheets'?sheetsTab(true):costTab();
   $('#out').innerHTML=warnHTML()+(tab==='view'?kpiHTML():'')+body;
+  const cl=$('#bClr');if(cl)cl.onclick=()=>{state.cut=[];saveLocal();renderOut();};
   const c=$('#chCons');if(c)c.onchange=()=>{consolidated=c.checked;renderOut();};
   const b=$('#bCopy');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(csv());b.textContent='¡Copiado!';}catch(e){b.textContent='No se pudo copiar';}};
 }
+$('#out').addEventListener('click',e=>{
+  const k=e.target.closest('[data-k]'),ik=e.target.closest('[data-ik]');
+  if(!k&&!ik)return;
+  if(k)toggleRow(k.dataset.k,+k.dataset.q);else toggleInst(ik.dataset.ik);
+  const y=window.scrollY;saveLocal();renderOut();window.scrollTo(0,y);
+});
 function refresh(){compute();updateInfo();renderOut();saveLocal();}
 
 /* ===== exportar ===== */
 function csv(){
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const lines=['sep=;',['Pared','Fila','Gabinete','Pieza','Material','Largo (mm)','Ancho (mm)','Largo (pulg)','Ancho (pulg)','Cantidad','Canto total (m)'].map(q).join(';')];
-  R.pieces.forEach(p=>lines.push([p.wall,p.row==='base'?'Bajo':'Alto',p.cab,p.part,R.mats[p.mat],p.a,p.b,frac(p.a/25.4),frac(p.b/25.4),p.qty,r1(p.edge*p.qty/1000)].map(q).join(';')));
+  const lines=['sep=;',['N° gabinete','Gabinete','Pared','Fila','Pieza','Etiqueta','Material','Largo (mm)','Ancho (mm)','Largo (pulg)','Ancho (pulg)','Cantidad','Canto total (m)'].map(q).join(';')];
+  R.pieces.forEach(p=>lines.push([p.n,p.cab,p.wall,p.row==='base'?'Bajo':'Alto',p.part,p.part+' · Gab. '+p.n,R.mats[p.mat],p.a,p.b,frac(p.a/25.4),frac(p.b/25.4),p.qty,r1(p.edge*p.qty/1000)].map(q).join(';')));
   return '﻿'+lines.join('\r\n');
 }
 async function saveFile(name,text,mime){
@@ -560,11 +604,14 @@ async function saveFile(name,text,mime){
 function reportHTML(){
   const S=state.settings,d=new Date().toLocaleDateString('es');
   const svgs=state.walls.map(w=>'<h3>'+esc(w.name)+'</h3>'+wallSVG(w)).join('');
-  const css='body{font:13px system-ui,sans-serif;margin:24px;color:#222}h1{font-size:22px}h2{margin-top:28px;border-bottom:2px solid #b5651d}table{border-collapse:collapse;width:100%}th,td{padding:3px 6px;border-bottom:1px solid #ddd;text-align:left}th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #222}.kpis{display:flex;gap:10px;flex-wrap:wrap}.kpi{border:1px solid #ddd;padding:6px 10px;border-radius:6px}.kpi b{display:block;font-size:16px}.kpi span{font-size:11px;color:#666}svg{max-width:100%;height:auto}';
-  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte de despiece</title><style>'+css+'</style></head><body><h1>Reporte de despiece y costos</h1><div>'+d+' · '+R.nCab+' gabinetes · unidad: '+unitName()+'</div>'+
-   kpiHTML()+'<h2>Elevaciones</h2>'+svgs+'<h2>Despiece consolidado</h2>'+cutsHTML(true)+'<h2>Despiece por gabinete</h2>'+cutsHTML(false)+
-   '<h2>Materiales y costos</h2>'+costHTML()+'<p>Para PDF: abre este archivo y usa Imprimir → Guardar como PDF.</p></body></html>';
+  const css='body{font:13px system-ui,sans-serif;margin:24px;color:#222}h1{font-size:22px}h2{margin-top:28px;border-bottom:2px solid #b5651d}table{border-collapse:collapse;width:100%}th,td{padding:3px 6px;border-bottom:1px solid #ddd;text-align:left}th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #222}.kpis{display:flex;gap:10px;flex-wrap:wrap}.kpi{border:1px solid #ddd;padding:6px 10px;border-radius:6px}.kpi b{display:block;font-size:16px}.kpi span{font-size:11px;color:#666}svg{max-width:100%;height:auto}.gh td{background:#f3ece0;font-weight:700}.mut{color:#888}tr.cut td{text-decoration:line-through;color:#999}tr.cut td.x{color:#d00;font-weight:700;text-decoration:none;font-size:16px}tr.part td.x{color:#b5651d}.noprint button{margin-right:8px;padding:6px 12px}@media print{.noprint{display:none}}';
+  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte de despiece</title><style>'+css+'</style></head><body><div class="noprint"><button onclick="window.print()">Guardar PDF</button><button onclick="window.print()">Imprimir</button></div><h1>Reporte de despiece y costos</h1><div>'+d+' · '+R.nCab+' gabinetes · unidad: '+unitName()+'</div>'+
+   kpiHTML()+'<h2>Elevaciones</h2>'+svgs+'<h2>Despiece consolidado</h2>'+cutsHTML(true,false)+'<h2>Despiece por gabinete</h2>'+cutsHTML(false,false)+'<h2>Plano de corte</h2>'+sheetsTab(false)+
+   '<h2>Materiales y costos</h2>'+costHTML()+'<p class="noprint">Para PDF: usa el botón Guardar PDF y elige "Guardar como PDF" como destino.</p></body></html>';
 }
+// En el visor de artefactos window.print() no funciona: se descarga el reporte, que sí imprime.
+const doPrint=()=>{if(window.claude)saveFile('reporte-despiece.html',reportHTML(),'text/html;charset=utf-8');else window.print();};
+$('#bPdf').onclick=doPrint;$('#bPrint').onclick=doPrint;
 $('#bCsv').onclick=()=>saveFile('despiece.csv',csv(),'text/csv;charset=utf-8');
 $('#bRep').onclick=()=>saveFile('reporte-despiece.html',reportHTML(),'text/html;charset=utf-8');
 $('#bSave').onclick=()=>saveFile('proyecto-gabinetes.json',JSON.stringify(state,null,1),'application/json');

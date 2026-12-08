@@ -35,3 +35,9 @@ Estas reglas ya están aplicadas en la app. No cambiarlas sin que el usuario lo 
 ## Pendiente de confirmar con el usuario
 - Construcción: fórmulas de corte del Metal Box (fondo y respaldo). Valores actuales de la app son supuestos.
 - Esquina ciega y fregadero: valores de la app son supuestos.
+
+## Numeración del despiece
+- Cada gabinete lleva un número (Gab. 1..N): por pared, bajos de izquierda a derecha y luego altos. El número se ve en el editor, en la elevación y en cada pieza.
+- Puertas: "Puerta · Gab. N". Frentes de gaveta: "Frente A / B / C · Gab. N" (de arriba hacia abajo).
+- Respaldo y fondo de gaveta con la misma letra: "Gaveta A: respaldo / fondo · Gab. N".
+- Tocar una pieza (lista o plano de corte) la marca con X roja de "ya cortada"; las marcas se guardan y salen en el reporte.
