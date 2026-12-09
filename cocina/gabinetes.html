@@ -91,7 +91,7 @@ const ITEMS=[
  ['tra','Transporte y entrega','viaje','Mano de obra',250]];
 const GRUPOS=['Tableros y cantos','Herrajes','Mano de obra','Adicionales'];
 const GCOL={'Tableros y cantos':'#b45309','Herrajes':'#d97706','Mano de obra':'#0f766e','Adicionales':'#6b7280'};
-const DEF={cliente:'',cabs:[],extras:[],
+const DEF={cliente:'',cabs:[],extras:[],on:[],
  prices:{}, par:{sheet:32,util:75,drH:8,hFab:3,hFabG:0.4,hIns:2.5,gola:1,gg:10},
  ppli:0,ppls:0,mdes:35,tope:0,extra:0,desc:0,imp:0,ant:50};
 ITEMS.forEach(i=>DEF.prices[i[0]]=i[4]);
@@ -128,7 +128,7 @@ function perCab(c){
 }
 function costOf(q,xc=0){
   let t={};GRUPOS.forEach(g=>t[g]=0);t['Adicionales']=xc;
-  ITEMS.forEach(([id,,,g])=>{t[g]+=(q[id]||0)*n(S.prices[id])});return t}
+  ITEMS.forEach(([id,,,g])=>{if(S.on.includes(id))t[g]+=(q[id]||0)*n(S.prices[id])});return t}
 function calc(){
   const T={Bajo:{lf:0,count:0,q:{}},Alto:{lf:0,count:0,q:{}}};
   const rows=S.cabs.map(c=>{const p=perCab(c),k=Math.max(n(c.cant),0),lfU=n(c.ancho)/12;
@@ -202,11 +202,13 @@ function addCab(t){
 function viewCos(){
   const c=calc();
   let h=`<div class="kpis" id="kC"></div><div class="card"><h2>Materiales y mano de obra (calculados de tus gabinetes)</h2>
-  <table><thead><tr><th>Concepto</th><th class="num">Cantidad</th><th class="num">A comprar</th><th>Unidad</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>`;
-  GRUPOS.filter(g=>g!=='Adicionales').forEach(g=>{h+=`<tr class="gh"><td colspan="5">${g}</td><td class="num" id="gt_${g.replace(/\W/g,'')}"></td></tr>`;
-   ITEMS.filter(i=>i[3]===g).forEach(([id,l,u])=>{h+=`<tr class="sup"><td>${l}</td><td class="o" id="cq_${id}"></td><td class="o" id="cb_${id}"></td><td>${u}</td><td><input type="number" step="0.01" min="0" data-p="${id}" value="${S.prices[id]}"></td><td class="o" id="ci_${id}"></td></tr>`})});
+  <div class="row" style="margin-bottom:12px;align-items:flex-end">${pickerHTML()}</div>
+  ${S.on.length?'':'<div class="empty">Tu lista está vacía. Elige un material arriba y pulsa «Agregar», o carga la lista sugerida. Cada material se calcula solo a partir de tus gabinetes.</div>'}
+  <table ${S.on.length?'':'hidden'}><thead><tr><th>Concepto</th><th class="num">Cantidad</th><th class="num">A comprar</th><th>Unidad</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>`;
+  GRUPOS.filter(g=>g!=='Adicionales'&&ITEMS.some(i=>i[3]===g&&S.on.includes(i[0]))).forEach(g=>{h+=`<tr class="gh"><td colspan="5">${g}</td><td class="num" id="gt_${g.replace(/\W/g,'')}"></td></tr>`;
+   ITEMS.filter(i=>i[3]===g&&S.on.includes(i[0])).forEach(([id,l,u])=>{h+=`<tr class="sup"><td>${l}</td><td class="o" id="cq_${id}"></td><td class="o" id="cb_${id}"></td><td>${u}</td><td><input type="number" step="0.01" min="0" data-p="${id}" value="${S.prices[id]}"></td><td class="o"><span id="ci_${id}"></span> <button class="x" data-offx="${id}" title="Quitar de la lista">×</button></td></tr>`})});
   h+=`<tr class="gh"><td colspan="5">Gastos generales (luz, taller, desperdicio)</td><td class="num" id="ggt"></td></tr></tbody></table>
-  <p class="hint">Precios en ámbar = de referencia (tomados de tu hoja de Sky Tower). Cámbialos por los de tu suplidor. «A comprar» redondea las planchas hacia arriba.</p></div>
+  <p class="hint">Los precios iniciales son de referencia (tomados de tu hoja de Sky Tower): cámbialos por los de tu suplidor. «A comprar» redondea las planchas hacia arriba.</p></div>
   ${exCard()}
   <div class="card"><details><summary>Parámetros de cálculo</summary><div class="row" style="margin-top:12px">
   ${[['sheet','Pies² por plancha (4×8)'],['util','Aprovechamiento de plancha (%)'],['drH','Alto de frente de gaveta (pulg)'],['hFab','Horas de fabricación por gabinete'],['hFabG','Horas extra por gaveta'],['hIns','Horas de instalación por gabinete'],['gola','Perfil gola en bajos (1 = sí, 0 = no)'],['gg','Gastos generales (%)']].map(([k,l])=>`<label>${l}<input type="number" step="0.1" min="0" data-par="${k}" value="${S.par[k]}"></label>`).join('')}
@@ -229,11 +231,16 @@ function exCard(){
   <td><button class="x" data-delx="${i}" title="Quitar">×</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Todavía no has agregado materiales propios.</div>'}
   <div style="margin-top:12px"><button class="b" id="addX">+ Agregar material</button></div>
   <p class="hint">Ejemplos: <b>especiero</b> (cantidad fija, 1), <b>tirador</b> (por puerta, 1), <b>silicona</b> (por gabinete, 0.1), <b>iluminación LED</b> (por pie lineal, solo altos). En «Cantidad» pones cuánto lleva cada puerta, gaveta, gabinete o pie; la aplicación lo multiplica por tus gabinetes. Con «Cantidad fija» pones el total del proyecto.</p></div>`}
+function pickerHTML(){
+  const off=ITEMS.filter(i=>!S.on.includes(i[0]));
+  return `<label style="max-width:380px">Agregar a la lista<select id="pick">${off.length?off.map(i=>`<option value="${i[0]}">${i[1]} (${i[2]})</option>`).join(''):'<option value="">Ya están todos en la lista</option>'}</select></label>
+  <button class="b" id="addPick">+ Agregar</button><button class="b ghost" id="loadSug">Cargar lista sugerida</button><button class="b ghost" id="clearAll">Vaciar lista</button>`}
+const SUG=['p19c','p19f','p14','canto','bis','cor','gola','pata','torn'];
 function upC(c){
   c=c||calc();
-  ITEMS.forEach(([id])=>{const q=c.tot.q[id]||0,sh=['p19c','p19f','p14'].includes(id);
+  ITEMS.filter(i=>S.on.includes(i[0])).forEach(([id])=>{const q=c.tot.q[id]||0,sh=['p19c','p19f','p14'].includes(id);
     $('cq_'+id).textContent=f1(q);$('cb_'+id).textContent=sh?Math.ceil(q-1e-9):'';$('ci_'+id).textContent=$$(q*n(S.prices[id]))});
-  GRUPOS.forEach(g=>$('gt_'+g.replace(/\W/g,'')).textContent=$$(c.g[g]));
+  GRUPOS.forEach(g=>{const e=$('gt_'+g.replace(/\W/g,''));if(e)e.textContent=$$(c.g[g])});
   S.extras.forEach((x,i)=>{$('ce'+i).textContent=$$(c.exT[i].imp);$('ct'+i).textContent=f1(c.exT[i].q)});
   $('ggt').textContent=$$(c.gg);
   $('kC').innerHTML=`<div class="kpi main"><small>COSTO TOTAL</small><b>${$$(c.costo)}</b></div>`+GRUPOS.map(g=>`<div class="kpi"><small>${g.toUpperCase()}</small><b>${$$(c.g[g])}</b></div>`).join('')+`<div class="kpi"><small>GASTOS GENERALES</small><b>${$$(c.gg)}</b></div><div class="kpi"><small>COSTO / PIE LINEAL</small><b>${$$(c.cpl)}</b></div>`;
@@ -307,6 +314,10 @@ document.addEventListener('change',e=>{if(e.target.dataset.ex!==undefined)return
 document.addEventListener('click',e=>{const d=e.target.dataset;
   if(d.del!==undefined){S.cabs.splice(+d.del,1);save();viewGab()}
   if(d.dup!==undefined){const k=S.cabs[+d.dup];S.cabs.splice(+d.dup+1,0,{...k,id:rid()});save();viewGab()}
+  if(d.offx!==undefined){S.on=S.on.filter(x=>x!==d.offx);save();viewCos()}
+  if(e.target.id==='addPick'){const v=$('pick').value;if(v&&!S.on.includes(v)){S.on.push(v);save();viewCos()}}
+  if(e.target.id==='loadSug'){SUG.forEach(v=>{if(!S.on.includes(v))S.on.push(v)});save();viewCos()}
+  if(e.target.id==='clearAll'){S.on=[];save();viewCos()}
   if(d.delx!==undefined){S.extras.splice(+d.delx,1);save();viewCos()}
   if(e.target.id==='addX'){S.extras.push({id:rid(),n:'',u:'unid.',basis:'fijo',aplica:'Todos',q:1,p:0});save();viewCos();const l=document.querySelectorAll('[data-ex][data-k=n]');l[l.length-1].focus()}
   if(e.target.id==='addB')addCab('Bajo');if(e.target.id==='addA')addCab('Alto')});
