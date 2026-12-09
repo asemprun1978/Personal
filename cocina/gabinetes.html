@@ -126,9 +126,8 @@ function perCab(c){
   q.hFab=P.hFab+P.hFabG*r;q.hIns=P.hIns;
   return {q,sqft:(box19+fa+back14)/144};
 }
-const EX=()=>S.extras.reduce((s,x)=>s+n(x.q)*n(x.p),0);
-function costOf(q,share=0){ // adicionales y transporte se prorratean por pies lineales
-  let t={};GRUPOS.forEach(g=>t[g]=0);t['Adicionales']=EX()*share;
+function costOf(q,xc=0){
+  let t={};GRUPOS.forEach(g=>t[g]=0);t['Adicionales']=xc;
   ITEMS.forEach(([id,,,g])=>{t[g]+=(q[id]||0)*n(S.prices[id])});return t}
 function calc(){
   const T={Bajo:{lf:0,count:0,q:{}},Alto:{lf:0,count:0,q:{}}};
@@ -140,11 +139,17 @@ function calc(){
   const lfT=T.Bajo.lf+T.Alto.lf;
   if(S.cabs.length){['Bajo','Alto'].forEach(k=>{T[k].q.tra=lfT?1*T[k].lf/lfT:0})}
   const tot={q:{}};ITEMS.forEach(([id])=>tot.q[id]=(T.Bajo.q[id]||0)+(T.Alto.q[id]||0));
-  const out={rows,T,lfT,tot};
-  ['Bajo','Alto'].forEach(k=>{const g=costOf(T[k].q,lfT?T[k].lf/lfT:0);const d=GRUPOS.reduce((s,x)=>s+g[x],0);
+  const XC={Bajo:0,Alto:0},exT=[];
+  S.extras.forEach(x=>{const qq=n(x.q),p=n(x.p),tq={Bajo:0,Alto:0};
+    if(x.basis&&x.basis!=='fijo'){S.cabs.forEach(c=>{if(!x.aplica||x.aplica==='Todos'||x.aplica===c.tipo){const m=x.basis==='gab'?1:x.basis==='puerta'?n(c.puertas):x.basis==='gaveta'?n(c.gavetas):n(c.ancho)/12;tq[c.tipo]+=qq*Math.max(n(c.cant),0)*m}})}
+    else if(x.aplica==='Bajo')tq.Bajo=qq;else if(x.aplica==='Alto')tq.Alto=qq;
+    else{tq.Bajo=lfT?qq*T.Bajo.lf/lfT:qq;tq.Alto=lfT?qq*T.Alto.lf/lfT:0}
+    XC.Bajo+=tq.Bajo*p;XC.Alto+=tq.Alto*p;exT.push({q:tq.Bajo+tq.Alto,imp:(tq.Bajo+tq.Alto)*p})});
+  const out={rows,T,lfT,tot,XC,exT};
+  ['Bajo','Alto'].forEach(k=>{const g=costOf(T[k].q,out.XC[k]);const d=GRUPOS.reduce((s,x)=>s+g[x],0);
     T[k].g=g;T[k].directo=d;T[k].gg=d*n(S.par.gg)/100;T[k].costo=d+T[k].gg;T[k].cpl=T[k].lf?T[k].costo/T[k].lf:0;
     const m=Math.min(n(S.mdes),95)/100;T[k].sug=T[k].cpl/(1-m)});
-  const g=costOf(tot.q,1);out.g=g;out.directo=GRUPOS.reduce((s,x)=>s+g[x],0);out.gg=out.directo*n(S.par.gg)/100;out.costo=out.directo+out.gg;
+  const g=costOf(tot.q,out.XC.Bajo+out.XC.Alto);out.g=g;out.directo=GRUPOS.reduce((s,x)=>s+g[x],0);out.gg=out.directo*n(S.par.gg)/100;out.costo=out.directo+out.gg;
   out.cpl=lfT?out.costo/lfT:0;
   out.bB=T.Bajo.lf*n(S.ppli);out.bA=T.Alto.lf*n(S.ppls);out.base=out.bB+out.bA;
   out.sub=out.base+n(S.tope)+n(S.extra)-n(S.desc);out.impV=out.sub*n(S.imp)/100;out.total=out.sub+out.impV;
@@ -200,22 +205,36 @@ function viewCos(){
   <table><thead><tr><th>Concepto</th><th class="num">Cantidad</th><th class="num">A comprar</th><th>Unidad</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>`;
   GRUPOS.filter(g=>g!=='Adicionales').forEach(g=>{h+=`<tr class="gh"><td colspan="5">${g}</td><td class="num" id="gt_${g.replace(/\W/g,'')}"></td></tr>`;
    ITEMS.filter(i=>i[3]===g).forEach(([id,l,u])=>{h+=`<tr class="sup"><td>${l}</td><td class="o" id="cq_${id}"></td><td class="o" id="cb_${id}"></td><td>${u}</td><td><input type="number" step="0.01" min="0" data-p="${id}" value="${S.prices[id]}"></td><td class="o" id="ci_${id}"></td></tr>`})});
-  h+=`<tr class="gh"><td colspan="5">Materiales adicionales (los que tú agregues)</td><td class="num" id="gt_Adicionales"></td></tr>`;
-  S.extras.forEach((x,i)=>{h+=`<tr class="sup"><td><input style="text-align:left" data-ex="${i}" data-k="n" value="${esc(x.n||'')}" placeholder="Nombre del material"></td><td><input type="number" step="0.01" min="0" data-ex="${i}" data-k="q" value="${x.q}"></td><td></td><td><input style="text-align:left;width:80px" data-ex="${i}" data-k="u" value="${esc(x.u||'')}" placeholder="unid."></td><td><input type="number" step="0.01" min="0" data-ex="${i}" data-k="p" value="${x.p}"></td><td class="o"><span id="ce${i}"></span> <button class="x" data-delx="${i}" title="Quitar">×</button></td></tr>`});
-  h+=`<tr><td colspan="6"><button class="b ghost" id="addX">+ Agregar material</button> <span class="hint">Ej. especiero, silicona, canto 0.45 mm, tirador. Su costo se reparte entre bajos y altos según los pies lineales.</span></td></tr>`;
   h+=`<tr class="gh"><td colspan="5">Gastos generales (luz, taller, desperdicio)</td><td class="num" id="ggt"></td></tr></tbody></table>
   <p class="hint">Precios en ámbar = de referencia (tomados de tu hoja de Sky Tower). Cámbialos por los de tu suplidor. «A comprar» redondea las planchas hacia arriba.</p></div>
+  ${exCard()}
   <div class="card"><details><summary>Parámetros de cálculo</summary><div class="row" style="margin-top:12px">
   ${[['sheet','Pies² por plancha (4×8)'],['util','Aprovechamiento de plancha (%)'],['drH','Alto de frente de gaveta (pulg)'],['hFab','Horas de fabricación por gabinete'],['hFabG','Horas extra por gaveta'],['hIns','Horas de instalación por gabinete'],['gola','Perfil gola en bajos (1 = sí, 0 = no)'],['gg','Gastos generales (%)']].map(([k,l])=>`<label>${l}<input type="number" step="0.1" min="0" data-par="${k}" value="${S.par[k]}"></label>`).join('')}
   </div><p class="hint">Cómo se calcula cada gabinete: caja de 19 mm (2 laterales, piso y 2 travesaños de 4" + fondo de 19 mm en bajos; 2 laterales, techo y piso + fondo de 1/4" en altos); gavetas con cajón de 19 mm y fondo de 1/4"; frentes de 19 mm; canto 2 mm con 10 % extra; bisagras 2 por puerta (3 si mide más de 34", 4 si más de 50"); 1 par de correderas por gaveta; 4 patas por bajo; gola solo en bajos.</p></details></div>`;
   $('cos').innerHTML=h;upC(c);
 }
+const BASES=[['fijo','Cantidad fija (todo el proyecto)'],['gab','Por gabinete'],['puerta','Por puerta'],['gaveta','Por gaveta'],['pie','Por pie lineal']];
+const APL=[['Todos','Bajos y altos'],['Bajo','Solo bajos'],['Alto','Solo altos']];
+function exCard(){
+  const opt=(L,v)=>L.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
+  return `<div class="card"><h2>Mis materiales · total <span id="gt_Adicionales"></span></h2>
+  ${S.extras.length?`<table><thead><tr><th>Material</th><th>Unidad</th><th>Se calcula</th><th>Aplica a</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Cant. total</th><th class="num">Importe</th><th></th></tr></thead><tbody>
+  ${S.extras.map((x,i)=>`<tr class="sup"><td><input style="text-align:left;min-width:140px" data-ex="${i}" data-k="n" value="${esc(x.n||'')}" placeholder="Nombre del material"></td>
+  <td><input style="text-align:left;width:70px" data-ex="${i}" data-k="u" value="${esc(x.u||'')}" placeholder="unid."></td>
+  <td><select data-ex="${i}" data-k="basis" style="min-width:150px">${opt(BASES,x.basis||'fijo')}</select></td>
+  <td><select data-ex="${i}" data-k="aplica">${opt(APL,x.aplica||'Todos')}</select></td>
+  <td><input type="number" step="0.01" min="0" data-ex="${i}" data-k="q" value="${x.q}"></td>
+  <td><input type="number" step="0.01" min="0" data-ex="${i}" data-k="p" value="${x.p}"></td>
+  <td class="o" id="ct${i}"></td><td class="o" id="ce${i}"></td>
+  <td><button class="x" data-delx="${i}" title="Quitar">×</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Todavía no has agregado materiales propios.</div>'}
+  <div style="margin-top:12px"><button class="b" id="addX">+ Agregar material</button></div>
+  <p class="hint">Ejemplos: <b>especiero</b> (cantidad fija, 1), <b>tirador</b> (por puerta, 1), <b>silicona</b> (por gabinete, 0.1), <b>iluminación LED</b> (por pie lineal, solo altos). En «Cantidad» pones cuánto lleva cada puerta, gaveta, gabinete o pie; la aplicación lo multiplica por tus gabinetes. Con «Cantidad fija» pones el total del proyecto.</p></div>`}
 function upC(c){
   c=c||calc();
   ITEMS.forEach(([id])=>{const q=c.tot.q[id]||0,sh=['p19c','p19f','p14'].includes(id);
     $('cq_'+id).textContent=f1(q);$('cb_'+id).textContent=sh?Math.ceil(q-1e-9):'';$('ci_'+id).textContent=$$(q*n(S.prices[id]))});
   GRUPOS.forEach(g=>$('gt_'+g.replace(/\W/g,'')).textContent=$$(c.g[g]));
-  S.extras.forEach((x,i)=>$('ce'+i).textContent=$$(n(x.q)*n(x.p)));
+  S.extras.forEach((x,i)=>{$('ce'+i).textContent=$$(c.exT[i].imp);$('ct'+i).textContent=f1(c.exT[i].q)});
   $('ggt').textContent=$$(c.gg);
   $('kC').innerHTML=`<div class="kpi main"><small>COSTO TOTAL</small><b>${$$(c.costo)}</b></div>`+GRUPOS.map(g=>`<div class="kpi"><small>${g.toUpperCase()}</small><b>${$$(c.g[g])}</b></div>`).join('')+`<div class="kpi"><small>GASTOS GENERALES</small><b>${$$(c.gg)}</b></div><div class="kpi"><small>COSTO / PIE LINEAL</small><b>${$$(c.cpl)}</b></div>`;
 }
@@ -284,12 +303,12 @@ document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
   if(d.p){S.prices[d.p]=el.value;save();upC();return}
   if(d.par){S.par[d.par]=n(el.value);save();upC();return}
   if(d.s){S[d.s]=el.value;save();upP()}});
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.k==='tipo'){S.cabs[+el.dataset.i].tipo=el.value;save();viewGab()}});
+document.addEventListener('change',e=>{if(e.target.dataset.ex!==undefined)return;const el=e.target;if(el.dataset.k==='tipo'){S.cabs[+el.dataset.i].tipo=el.value;save();viewGab()}});
 document.addEventListener('click',e=>{const d=e.target.dataset;
   if(d.del!==undefined){S.cabs.splice(+d.del,1);save();viewGab()}
   if(d.dup!==undefined){const k=S.cabs[+d.dup];S.cabs.splice(+d.dup+1,0,{...k,id:rid()});save();viewGab()}
   if(d.delx!==undefined){S.extras.splice(+d.delx,1);save();viewCos()}
-  if(e.target.id==='addX'){S.extras.push({id:rid(),n:'',u:'unid.',q:1,p:0});save();viewCos();const l=document.querySelectorAll('[data-ex][data-k=n]');l[l.length-1].focus()}
+  if(e.target.id==='addX'){S.extras.push({id:rid(),n:'',u:'unid.',basis:'fijo',aplica:'Todos',q:1,p:0});save();viewCos();const l=document.querySelectorAll('[data-ex][data-k=n]');l[l.length-1].focus()}
   if(e.target.id==='addB')addCab('Bajo');if(e.target.id==='addA')addCab('Alto')});
 viewAll();
 </script>
