@@ -74,8 +74,8 @@ textarea{width:100%;height:120px;font:12px monospace;border:1px solid var(--line
     </table>
     <div class="row" style="margin-top:12px;align-items:center">
       <button class="b" id="add">+ Agregar renglón</button>
-      <button class="b ghost" id="addPre">+ Agregar renglones típicos</button>
-      <span class="hint" style="margin:0">Tipos: Material, Mano de obra u Otros (transporte, instalación, etc.)</span>
+      <button class="b ghost" id="addPre">+ Cargar mis materiales de siempre</button>
+      <span class="hint" style="margin:0">Precios tomados de tu cocina Sky Tower (son de referencia): cámbialos por los de tu suplidor y pon la cantidad de cada cocina.</span>
     </div>
   </div>
   <div class="kpis" id="kCostos"></div>
@@ -117,15 +117,17 @@ textarea{width:100%;height:120px;font:12px monospace;border:1px solid var(--line
 const $=id=>document.getElementById(id);
 const KEY='cocina-costos-v1';
 const def={cliente:'',pinf:8,psup:4,ppli:0,ppls:0,mdes:35,tope:0,extra:0,desc:0,imp:0,ant:50,items:[]};
-const PRE=[['Melamina / tablero 4x8','Material','hoja',0,0],['Canto (cinta)','Material','pie',0,0],['Bisagras','Material','pza',0,0],['Correderas de gaveta','Material','par',0,0],['Tiradores / jaladores','Material','pza',0,0],['Fondo / espalda 1/4"','Material','hoja',0,0],['Tornillería y herrajes','Material','global',0,0],['Carpintero / fabricación','Mano de obra','día',0,0],['Instalación','Mano de obra','día',0,0],['Transporte','Otros','viaje',0,0]];
+const PRE=[['Plancha Blanco Medio Finsa 19 mm 4x8 · cajas','Tableros y cantos','plancha',110,0],['Plancha Blanco Medio Finsa 19 mm 4x8 · frentes','Tableros y cantos','plancha',110,0],['Plancha 1/4" blanca 4x8 · fondos de gaveta','Tableros y cantos','plancha',38,0],['Canto Blanco Medio 2 mm','Tableros y cantos','pie',0.45,0],['Canto 0.45 mm (techos, pisos, bordes de gaveta)','Tableros y cantos','pie',0.12,0],['Bisagra cierre suave con base','Herrajes','unid.',6.5,0],['Corredera oculta cierre suave, extensión total (1 par por gaveta)','Herrajes','par',32,0],['Especiero extraíble 12"','Herrajes','unid.',140,0],['Kit de puerta abatible con pistón','Herrajes','kit',95,0],['Perfil gola aluminio','Herrajes','pie',8,0],['Patas niveladoras con clip de zócalo (4 por bajo)','Herrajes','unid.',1.5,0],['Tornillería, confirmat, minifix, colgadores','Herrajes','lote',120,0],['Silicona, pegamento y misceláneos','Herrajes','lote',60,0],['Fabricación: corte, canteo y armado','Mano de obra','h',30,0],['Instalación (2 personas)','Mano de obra','h',30,0],['Transporte y entrega','Mano de obra','viaje',250,0],['Topes, repisa y backsplash (tope de piedra)','Tope','lote',0,0]];
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(s.pinf===undefined&&s.pies!==undefined){s.pinf=s.pies;s.psup=0;s.ppli=s.ppls=s.ppl||0}return Object.assign({},def,s)}}catch(e){}return JSON.parse(JSON.stringify(def))}
+if(!S.items.length&&!S.seeded){S.seeded=1;S.items=PRE.map(p=>({n:p[0],t:p[1],u:p[2],c:p[3],q:p[4]}));save()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(s.pinf===undefined&&s.pies!==undefined){s.pinf=s.pies;s.psup=0;s.ppli=s.ppls=s.ppl||0}s.items=(s.items||[]).map(it=>it.t==='Material'?Object.assign(it,{t:'Tableros y cantos'}):it);return Object.assign({},def,s)}}catch(e){}return JSON.parse(JSON.stringify(def))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const n=v=>parseFloat(v)||0;
 const $$=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pct=v=>(isFinite(v)?v:0).toFixed(1)+'%';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TIPOS=['Material','Mano de obra','Otros'];
+const TIPOS=['Tableros y cantos','Herrajes','Mano de obra','Tope','Otros'];
+const COL={'Tableros y cantos':'#b45309','Herrajes':'#d97706','Mano de obra':'#0f766e','Tope':'#6b7280','Otros':'#9ca3af'};
 
 function renderItems(){
   $('items').innerHTML=S.items.map((it,i)=>`<tr>
@@ -138,9 +140,9 @@ function renderItems(){
   <td><button class="x" data-del="${i}" title="Quitar">×</button></td></tr>`).join('')||'<tr><td colspan="7" class="hint">Aún no hay renglones. Agrega uno o usa los típicos.</td></tr>';
 }
 function calc(){
-  const by={Material:0,'Mano de obra':0,Otros:0};
-  S.items.forEach(it=>by[it.t]+=n(it.c)*n(it.q));
-  const costo=by.Material+by['Mano de obra']+by.Otros;
+  const by={};TIPOS.forEach(t=>by[t]=0);
+  S.items.forEach(it=>by[TIPOS.includes(it.t)?it.t:'Otros']+=n(it.c)*n(it.q));
+  const costo=TIPOS.reduce((x,t)=>x+by[t],0);
   const pies=n(S.pinf)+n(S.psup);
   const cpl=pies?costo/pies:0;
   const bInf=n(S.ppli)*n(S.pinf),bSup=n(S.ppls)*n(S.psup),base=bInf+bSup;
@@ -156,9 +158,7 @@ function calc(){
 function render(){
   const c=calc();
   $('kCostos').innerHTML=`<div class="kpi main"><small>COSTO TOTAL</small><b>${$$(c.costo)}</b></div>
-  <div class="kpi"><small>MATERIALES</small><b>${$$(c.by.Material)}</b></div>
-  <div class="kpi"><small>MANO DE OBRA</small><b>${$$(c.by['Mano de obra'])}</b></div>
-  <div class="kpi"><small>OTROS</small><b>${$$(c.by.Otros)}</b></div>
+  ${TIPOS.map(t=>`<div class="kpi"><small>${t.toUpperCase()}</small><b>${$$(c.by[t])}</b></div>`).join('')}
   <div class="kpi"><small>COSTO POR PIE LINEAL</small><b>${$$(c.cpl)}</b></div>`;
   const cls=c.ganancia>=0?'pos':'neg';
   $('kPresu').innerHTML=`<div class="kpi main"><small>TOTAL AL CLIENTE</small><b>${$$(c.total)}</b></div>
@@ -182,8 +182,8 @@ function render(){
   <div class="sum big"><span>TOTAL</span><span>${$$(c.total)}</span></div>
   <div class="sum"><span>Anticipo ${n(S.ant)}%</span><span>${$$(ant)}</span></div>
   <div class="sum"><span>Saldo</span><span>${$$(c.total-ant)}</span></div>
-  <div class="bar"><i style="width:${w(c.by.Material)};background:#b45309"></i><i style="width:${w(c.by['Mano de obra'])};background:#0f766e"></i><i style="width:${w(c.by.Otros)};background:#6b7280"></i><i style="width:${w(c.ganancia)};background:#15803d"></i></div>
-  <div class="legend"><span style="--c:#b45309">Materiales</span><span style="--c:#0f766e">Mano de obra</span><span style="--c:#6b7280">Otros</span><span style="--c:#15803d">Ganancia</span></div>
+  <div class="bar">${TIPOS.map(t=>`<i style="width:${w(c.by[t])};background:${COL[t]}"></i>`).join('')}<i style="width:${w(c.ganancia)};background:#15803d"></i></div>
+  <div class="legend">${TIPOS.map(t=>`<span style="--c:${COL[t]}">${t}</span>`).join('')}<span style="--c:#15803d">Ganancia</span></div>
   <p class="hint">Nota: la ganancia = subtotal − costos capturados. Si el tope o extras tienen costo, agrégalo en la pestaña Costos.</p>`;
 }
 function sync(){['cliente','pinf','psup','ppli','ppls','mdes','tope','extra','desc','imp','ant'].forEach(k=>$(k).value=S[k]||'');$('pinf2').value=S.pinf||'';$('psup2').value=S.psup||'';tot()}
