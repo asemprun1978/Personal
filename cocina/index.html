@@ -61,7 +61,9 @@ textarea{width:100%;height:120px;font:12px monospace;border:1px solid var(--line
     <h2>Proyecto</h2>
     <div class="row">
       <label>Cliente / nombre del proyecto<input id="cliente" placeholder="Ej. Cocina Sra. Pérez"></label>
-      <label>Pies lineales de la cocina<input id="pies" type="number" step="0.01" min="0"></label>
+      <label>Pies lineales INFERIORES<input id="pinf" type="number" step="0.01" min="0"></label>
+      <label>Pies lineales SUPERIORES<input id="psup" type="number" step="0.01" min="0"></label>
+      <label>Total pies lineales<input id="ptot" readonly></label>
     </div>
   </div>
   <div class="card">
@@ -83,8 +85,10 @@ textarea{width:100%;height:120px;font:12px monospace;border:1px solid var(--line
   <div class="card">
     <h2>Cobro por pie lineal</h2>
     <div class="row">
-      <label>Pies lineales<input id="pies2" type="number" step="0.01" min="0"></label>
-      <label>Precio por pie lineal ($)<input id="ppl" type="number" step="0.01" min="0"></label>
+      <label>Pies INFERIORES<input id="pinf2" type="number" step="0.01" min="0"></label>
+      <label>Precio por pie inferior ($)<input id="ppli" type="number" step="0.01" min="0"></label>
+      <label>Pies SUPERIORES<input id="psup2" type="number" step="0.01" min="0"></label>
+      <label>Precio por pie superior ($)<input id="ppls" type="number" step="0.01" min="0"></label>
       <label>Margen deseado (%)<input id="mdes" type="number" step="0.1" min="0" max="95"></label>
     </div>
     <p class="hint" id="sugerido"></p>
@@ -112,10 +116,10 @@ textarea{width:100%;height:120px;font:12px monospace;border:1px solid var(--line
 <script>
 const $=id=>document.getElementById(id);
 const KEY='cocina-costos-v1';
-const def={cliente:'',pies:12,ppl:0,mdes:35,tope:0,extra:0,desc:0,imp:0,ant:50,items:[]};
+const def={cliente:'',pinf:8,psup:4,ppli:0,ppls:0,mdes:35,tope:0,extra:0,desc:0,imp:0,ant:50,items:[]};
 const PRE=[['Melamina / tablero 4x8','Material','hoja',0,0],['Canto (cinta)','Material','pie',0,0],['Bisagras','Material','pza',0,0],['Correderas de gaveta','Material','par',0,0],['Tiradores / jaladores','Material','pza',0,0],['Fondo / espalda 1/4"','Material','hoja',0,0],['Tornillería y herrajes','Material','global',0,0],['Carpintero / fabricación','Mano de obra','día',0,0],['Instalación','Mano de obra','día',0,0],['Transporte','Otros','viaje',0,0]];
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return Object.assign({},def,s)}catch(e){}return JSON.parse(JSON.stringify(def))}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(s.pinf===undefined&&s.pies!==undefined){s.pinf=s.pies;s.psup=0;s.ppli=s.ppls=s.ppl||0}return Object.assign({},def,s)}}catch(e){}return JSON.parse(JSON.stringify(def))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const n=v=>parseFloat(v)||0;
 const $$=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -137,9 +141,9 @@ function calc(){
   const by={Material:0,'Mano de obra':0,Otros:0};
   S.items.forEach(it=>by[it.t]+=n(it.c)*n(it.q));
   const costo=by.Material+by['Mano de obra']+by.Otros;
-  const pies=n(S.pies);
+  const pies=n(S.pinf)+n(S.psup);
   const cpl=pies?costo/pies:0;
-  const base=n(S.ppl)*pies;
+  const bInf=n(S.ppli)*n(S.pinf),bSup=n(S.ppls)*n(S.psup),base=bInf+bSup;
   const sub=base+n(S.tope)+n(S.extra)-n(S.desc);
   const imp=sub*n(S.imp)/100;
   const total=sub+imp;
@@ -147,7 +151,7 @@ function calc(){
   const ganancia=sub-costo;
   const margen=sub?ganancia/sub*100:0;
   const sug=n(S.mdes)<100?cpl/(1-n(S.mdes)/100):0;
-  return {by,costo,pies,cpl,base,sub,imp,total,ganancia,margen,sug};
+  return {bInf,bSup,by,costo,pies,cpl,base,sub,imp,total,ganancia,margen,sug};
 }
 function render(){
   const c=calc();
@@ -159,16 +163,17 @@ function render(){
   const cls=c.ganancia>=0?'pos':'neg';
   $('kPresu').innerHTML=`<div class="kpi main"><small>TOTAL AL CLIENTE</small><b>${$$(c.total)}</b></div>
   <div class="kpi"><small>COSTO / PIE LINEAL</small><b>${$$(c.cpl)}</b></div>
-  <div class="kpi"><small>COBRO / PIE LINEAL</small><b>${$$(n(S.ppl))}</b></div>
+  <div class="kpi"><small>COBRO PROMEDIO / PIE</small><b>${$$(c.pies?c.base/c.pies:0)}</b></div>
   <div class="kpi"><small>GANANCIA</small><b class="${cls}">${$$(c.ganancia)}</b></div>
   <div class="kpi"><small>MARGEN REAL</small><b class="${cls}">${pct(c.margen)}</b></div>`;
-  $('sugerido').innerHTML=c.cpl?`Tu costo es <b>${$$(c.cpl)}</b> por pie lineal. Para un margen de ${n(S.mdes)}% deberías cobrar <b>${$$(c.sug)}</b> por pie lineal. <a href="#" id="usar">Usar este precio</a>`:'Primero captura tus costos en la pestaña 1 para ver el precio sugerido.';
-  const u=$('usar');if(u)u.onclick=e=>{e.preventDefault();S.ppl=Math.ceil(c.sug*100)/100;sync();render();save()};
+  $('sugerido').innerHTML=c.cpl?`Tu costo es <b>${$$(c.cpl)}</b> por pie lineal. Para un margen de ${n(S.mdes)}% deberías cobrar <b>${$$(c.sug)}</b> por pie lineal. <a href="#" id="usar">Usar este precio en inferiores y superiores</a>`:'Primero captura tus costos en la pestaña 1 para ver el precio sugerido.';
+  const u=$('usar');if(u)u.onclick=e=>{e.preventDefault();S.ppli=S.ppls=Math.ceil(c.sug*100)/100;sync();render();save()};
   const tot=c.costo+Math.max(c.ganancia,0)||1;
   const w=v=>(Math.max(v,0)/tot*100).toFixed(1)+'%';
   const ant=c.total*n(S.ant)/100;
   $('resumen').innerHTML=`<h2>Resumen del presupuesto${S.cliente?' — '+esc(S.cliente):''}</h2>
-  <div class="sum"><span>Cocina: ${c.pies} pies lineales × ${$$(n(S.ppl))}</span><span>${$$(c.base)}</span></div>
+  <div class="sum"><span>Inferiores: ${n(S.pinf)} pies × ${$$(n(S.ppli))}</span><span>${$$(c.bInf)}</span></div>
+  <div class="sum"><span>Superiores: ${n(S.psup)} pies × ${$$(n(S.ppls))}</span><span>${$$(c.bSup)}</span></div>
   ${n(S.tope)?`<div class="sum"><span>Tope</span><span>${$$(n(S.tope))}</span></div>`:''}
   ${n(S.extra)?`<div class="sum"><span>Otros extras</span><span>${$$(n(S.extra))}</span></div>`:''}
   ${n(S.desc)?`<div class="sum"><span>Descuento</span><span>−${$$(n(S.desc))}</span></div>`:''}
@@ -181,16 +186,17 @@ function render(){
   <div class="legend"><span style="--c:#b45309">Materiales</span><span style="--c:#0f766e">Mano de obra</span><span style="--c:#6b7280">Otros</span><span style="--c:#15803d">Ganancia</span></div>
   <p class="hint">Nota: la ganancia = subtotal − costos capturados. Si el tope o extras tienen costo, agrégalo en la pestaña Costos.</p>`;
 }
-function sync(){['cliente','pies','ppl','mdes','tope','extra','desc','imp','ant'].forEach(k=>$(k).value=S[k]||'');$('pies2').value=S.pies||''}
-['cliente','pies','ppl','mdes','tope','extra','desc','imp','ant'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;if(k=='pies')$('pies2').value=e.target.value;save();render()}));
-$('pies2').addEventListener('input',e=>{S.pies=e.target.value;$('pies').value=e.target.value;save();render()});
+function sync(){['cliente','pinf','psup','ppli','ppls','mdes','tope','extra','desc','imp','ant'].forEach(k=>$(k).value=S[k]||'');$('pinf2').value=S.pinf||'';$('psup2').value=S.psup||'';tot()}
+function tot(){$('ptot').value=(n(S.pinf)+n(S.psup)).toFixed(2)}
+['cliente','pinf','psup','ppli','ppls','mdes','tope','extra','desc','imp','ant'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;if(k=='pinf')$('pinf2').value=e.target.value;if(k=='psup')$('psup2').value=e.target.value;tot();save();render()}));
+[['pinf2','pinf'],['psup2','psup']].forEach(([a,k])=>$(a).addEventListener('input',e=>{S[k]=e.target.value;$(k).value=e.target.value;tot();save();render()}));
 $('items').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;const it=S.items[i];it[e.target.dataset.k]=e.target.value;$('t'+i).textContent=$$(n(it.c)*n(it.q));save();render()});
 $('items').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){S.items.splice(d,1);renderItems();save();render()}});
 $('add').onclick=()=>{S.items.push({n:'',t:'Material',u:'pza',c:0,q:0});renderItems();save();render()};
 $('addPre').onclick=()=>{PRE.forEach(p=>S.items.push({n:p[0],t:p[1],u:p[2],c:p[3],q:p[4]}));renderItems();save();render()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x==b));$('costos').hidden=b.dataset.t!='costos';$('presu').hidden=b.dataset.t!='presu'});
 async function copy(t){$('box').value=t;try{await navigator.clipboard.writeText(t)}catch(e){$('box').select()}}
-$('copyP').onclick=()=>{const c=calc();copy(`PRESUPUESTO${S.cliente?' - '+S.cliente:''}\nCocina: ${c.pies} pies lineales x ${$$(n(S.ppl))} = ${$$(c.base)}\n`+(n(S.tope)?`Tope: ${$$(n(S.tope))}\n`:'')+(n(S.extra)?`Extras: ${$$(n(S.extra))}\n`:'')+(n(S.desc)?`Descuento: -${$$(n(S.desc))}\n`:'')+(n(S.imp)?`Impuesto ${n(S.imp)}%: ${$$(c.imp)}\n`:'')+`TOTAL: ${$$(c.total)}\nAnticipo ${n(S.ant)}%: ${$$(c.total*n(S.ant)/100)}`)};
+$('copyP').onclick=()=>{const c=calc();copy(`PRESUPUESTO${S.cliente?' - '+S.cliente:''}\nInferiores: ${n(S.pinf)} pies x ${$$(n(S.ppli))} = ${$$(c.bInf)}\nSuperiores: ${n(S.psup)} pies x ${$$(n(S.ppls))} = ${$$(c.bSup)}\n`+(n(S.tope)?`Tope: ${$$(n(S.tope))}\n`:'')+(n(S.extra)?`Extras: ${$$(n(S.extra))}\n`:'')+(n(S.desc)?`Descuento: -${$$(n(S.desc))}\n`:'')+(n(S.imp)?`Impuesto ${n(S.imp)}%: ${$$(c.imp)}\n`:'')+`TOTAL: ${$$(c.total)}\nAnticipo ${n(S.ant)}%: ${$$(c.total*n(S.ant)/100)}`)};
 $('copyD').onclick=()=>copy(JSON.stringify(S));
 $('loadD').onclick=()=>{try{S=Object.assign({},def,JSON.parse($('box').value));save();sync();renderItems();render()}catch(e){$('box').value='Respaldo no válido'}};
 sync();renderItems();render();
