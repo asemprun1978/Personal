@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador de Cocina por Gabinetes</title>
+<meta name="claude:search" content="Cotizador de cocinas: se capturan los gabinetes bajos y altos con su ancho, alto, fondo, puertas y gavetas, y la aplicación calcula materiales, costos, pies lineales y el presupuesto por pie lineal con margen. Tres pestañas: Gabinetes, Costos y Presupuesto. Estilo hoja de taller.">
+<style>
+:root{--bg:#f6f4f0;--card:#fff;--ink:#1f2933;--mute:#6b7280;--line:#e5e1d8;--acc:#b45309;--ok:#15803d;--bad:#b91c1c;--blue:#1a4db3;--amb:#fff4dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 20px 0;max-width:1080px;margin:auto}
+h1{margin:0 0 12px;font-size:22px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto}
+.tab{padding:10px 16px;border:0;background:none;font:inherit;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.on{color:var(--acc);border-color:var(--acc)}
+main{max-width:1080px;margin:auto;padding:16px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;overflow-x:auto}
+.card h2{margin:0 0 10px;font-size:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:600;flex:1;min-width:130px}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-align:left;color:var(--mute);padding:6px 4px;white-space:nowrap}
+td{padding:4px}
+.num{text-align:right}
+td input,td select{padding:6px 6px}
+td.o{text-align:right;white-space:nowrap;font-weight:600;padding-right:6px}
+.cab input{width:68px;text-align:right}.cab input.nm{width:80px;text-align:left}.cab select{width:84px}
+button.b{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.b.ghost{background:#fff;color:var(--acc)}
+button.x{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer;padding:4px 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi small{color:var(--mute);font-weight:600;font-size:12px}
+.kpi b{display:block;font-size:21px;margin-top:2px;white-space:nowrap}
+.kpi.main{background:var(--acc);border-color:var(--acc);color:#fff}.kpi.main small{color:#fde7c8}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.sum{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);gap:12px}
+.sum.big{font-weight:700;font-size:17px;border:0;padding-top:10px}
+.hint{color:var(--mute);font-size:12px;margin:6px 0 0}
+.gh td{font-weight:700;background:#faf8f4;padding:8px 6px}
+.sup input{background:var(--amb);border-color:#e6c789;text-align:right}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+textarea{width:100%;height:100px;font:12px monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+details summary{cursor:pointer;font-weight:700;font-size:16px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:8px 0}
+.bar i{display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍳 Cotizador de cocina por gabinetes</h1>
+  <div class="tabs">
+    <button class="tab on" data-t="gab">1. Gabinetes</button>
+    <button class="tab" data-t="cos">2. Costos</button>
+    <button class="tab" data-t="pre">3. Presupuesto por pie lineal</button>
+  </div>
+</header>
+<main>
+<section id="gab"></section>
+<section id="cos" hidden></section>
+<section id="pre" hidden></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='cocina-gab-v1';
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const $$=v=>'$'+(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f1=v=>(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const pct=v=>(isFinite(v)?v:0).toFixed(1)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,9);
+
+/* ---- artículos de costo: precios iniciales tomados de la hoja de la cocina Sky Tower (de referencia) ---- */
+const ITEMS=[
+ ['p19c','Plancha Blanco Medio 19 mm 4×8 · cajas','plancha','Tableros y cantos',110],
+ ['p19f','Plancha Blanco Medio 19 mm 4×8 · frentes','plancha','Tableros y cantos',110],
+ ['p14','Plancha 1/4" blanca 4×8 · fondos','plancha','Tableros y cantos',38],
+ ['canto','Canto 2 mm','pie','Tableros y cantos',0.45],
+ ['bis','Bisagra cierre suave con base','unid.','Herrajes',6.5],
+ ['cor','Corredera oculta cierre suave (par)','par','Herrajes',32],
+ ['gola','Perfil gola aluminio','pie','Herrajes',8],
+ ['pata','Patas niveladoras con clip','unid.','Herrajes',1.5],
+ ['torn','Tornillería, confirmat, minifix, misceláneos','gabinete','Herrajes',9.5],
+ ['hFab','Fabricación: corte, canteo y armado','h','Mano de obra',30],
+ ['hIns','Instalación','h','Mano de obra',30],
+ ['tra','Transporte y entrega','viaje','Mano de obra',250]];
+const GRUPOS=['Tableros y cantos','Herrajes','Mano de obra'];
+const GCOL={'Tableros y cantos':'#b45309','Herrajes':'#d97706','Mano de obra':'#0f766e'};
+const DEF={cliente:'',cabs:[],
+ prices:{}, par:{sheet:32,util:75,drH:8,hFab:3,hFabG:0.4,hIns:2.5,gola:1,gg:10},
+ ppli:0,ppls:0,mdes:35,tope:0,extra:0,desc:0,imp:0,ant:50};
+ITEMS.forEach(i=>DEF.prices[i[0]]=i[4]);
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return {...DEF,...s,prices:{...DEF.prices,...s.prices},par:{...DEF.par,...s.par}}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---- cálculo ---- */
+function perCab(c){
+  const W=n(c.ancho),H=n(c.alto),D=n(c.fondo),d=Math.round(n(c.puertas)),r=Math.round(n(c.gavetas)),bajo=c.tipo==='Bajo',P=S.par;
+  const q={p19c:0,p19f:0,p14:0,canto:0,bis:0,cor:0,gola:0,pata:0,torn:1,hFab:0,hIns:0,tra:0};
+  let box19=2*H*D, back14=0;
+  if(bajo){box19+=W*D+2*4*W+W*H}else{box19+=2*W*D;back14+=W*H}
+  // gavetas (cajón de 6" de alto, fondo = fondo del gabinete - 3")
+  const dD=Math.max(D-3,0),dW=Math.max(W-3,0);
+  box19+=r*(2*dD*6+2*dW*6);back14+=r*dW*dD;
+  // frentes
+  const pieces=[];
+  if(r>0&&d>0){const dh=Math.max(H-r*P.drH,4);for(let i=0;i<d;i++)pieces.push([W/d,dh]);for(let i=0;i<r;i++)pieces.push([W,P.drH])}
+  else if(r>0){for(let i=0;i<r;i++)pieces.push([W,H/r])}
+  else if(d>0){for(let i=0;i<d;i++)pieces.push([W/d,H])}
+  let fa=0,fp=0;pieces.forEach(([w,h])=>{fa+=w*h;fp+=2*(w+h)});
+  const edgeBox=2*H+(bajo?W:2*W)+r*(2*dD+2*dW);
+  const area=P.sheet*144*(P.util/100)||1;
+  q.p19c=box19/area;q.p19f=fa/area;q.p14=back14/area;
+  q.canto=(fp+edgeBox)/12*1.1;
+  const hd=(r>0&&d>0)?Math.max(H-r*P.drH,4):H;
+  q.bis=d*(hd<=34?2:hd<=50?3:4);
+  q.cor=r;
+  q.gola=(bajo&&P.gola)?(W/12)*(1+Math.max(r-1,0)):0;
+  q.pata=bajo?4:0;
+  q.hFab=P.hFab+P.hFabG*r;q.hIns=P.hIns;
+  return {q,sqft:(box19+fa+back14)/144};
+}
+function costOf(q,lf){ // lf: no se usa; transporte se prorratea aparte
+  let t={};GRUPOS.forEach(g=>t[g]=0);
+  ITEMS.forEach(([id,,,g])=>{t[g]+=(q[id]||0)*n(S.prices[id])});return t}
+function calc(){
+  const T={Bajo:{lf:0,count:0,q:{}},Alto:{lf:0,count:0,q:{}}};
+  const rows=S.cabs.map(c=>{const p=perCab(c),k=Math.max(n(c.cant),0),lfU=n(c.ancho)/12;
+    const t=T[c.tipo];t.lf+=lfU*k;t.count+=k;
+    ITEMS.forEach(([id])=>t.q[id]=(t.q[id]||0)+p.q[id]*k);
+    const cu=costOf(p.q);const unit=GRUPOS.reduce((s,g)=>s+cu[g],0);
+    return {unit,lf:lfU*k,total:unit*k,sqft:p.sqft*k}});
+  const lfT=T.Bajo.lf+T.Alto.lf;
+  if(S.cabs.length){['Bajo','Alto'].forEach(k=>{T[k].q.tra=lfT?1*T[k].lf/lfT:0})}
+  const tot={q:{}};ITEMS.forEach(([id])=>tot.q[id]=(T.Bajo.q[id]||0)+(T.Alto.q[id]||0));
+  const out={rows,T,lfT,tot};
+  ['Bajo','Alto'].forEach(k=>{const g=costOf(T[k].q);const d=GRUPOS.reduce((s,x)=>s+g[x],0);
+    T[k].g=g;T[k].directo=d;T[k].gg=d*n(S.par.gg)/100;T[k].costo=d+T[k].gg;T[k].cpl=T[k].lf?T[k].costo/T[k].lf:0;
+    const m=Math.min(n(S.mdes),95)/100;T[k].sug=T[k].cpl/(1-m)});
+  const g=costOf(tot.q);out.g=g;out.directo=GRUPOS.reduce((s,x)=>s+g[x],0);out.gg=out.directo*n(S.par.gg)/100;out.costo=out.directo+out.gg;
+  out.cpl=lfT?out.costo/lfT:0;
+  out.bB=T.Bajo.lf*n(S.ppli);out.bA=T.Alto.lf*n(S.ppls);out.base=out.bB+out.bA;
+  out.sub=out.base+n(S.tope)+n(S.extra)-n(S.desc);out.impV=out.sub*n(S.imp)/100;out.total=out.sub+out.impV;
+  out.gan=out.sub-out.costo;
+  out.mar=out.sub?out.gan/out.sub*100:0;
+  return out;
+}
+
+/* ---- pestaña 1: gabinetes ---- */
+function viewGab(){
+  const c=calc();
+  $('gab').innerHTML=`<div class="card"><h2>Proyecto</h2><div class="row"><label>Cliente / proyecto<input id="cliente" value="${esc(S.cliente)}" placeholder="Ej. Cocina Sra. Pérez"></label></div></div>
+  <div class="kpis" id="kG"></div>
+  <div class="card"><h2>Gabinetes</h2>
+  ${S.cabs.length?`<table class="cab"><thead><tr><th>Tipo</th><th>Código</th><th class="num">Cant.</th><th class="num">Ancho"</th><th class="num">Alto"</th><th class="num">Fondo"</th><th class="num">Puertas</th><th class="num">Gavetas</th><th class="num">Pies lin.</th><th class="num">Costo c/u</th><th class="num">Costo total</th><th></th></tr></thead><tbody>
+  ${S.cabs.map((k,i)=>`<tr>
+   <td><select data-i="${i}" data-k="tipo"><option${k.tipo==='Bajo'?' selected':''}>Bajo</option><option${k.tipo==='Alto'?' selected':''}>Alto</option></select></td>
+   <td><input class="nm" data-i="${i}" data-k="nombre" value="${esc(k.nombre||'')}" placeholder="B1"></td>
+   <td><input type="number" min="0" step="1" data-i="${i}" data-k="cant" value="${k.cant}"></td>
+   <td><input type="number" min="0" step="0.25" data-i="${i}" data-k="ancho" value="${k.ancho}"></td>
+   <td><input type="number" min="0" step="0.25" data-i="${i}" data-k="alto" value="${k.alto}"></td>
+   <td><input type="number" min="0" step="0.25" data-i="${i}" data-k="fondo" value="${k.fondo}"></td>
+   <td><input type="number" min="0" step="1" data-i="${i}" data-k="puertas" value="${k.puertas}"></td>
+   <td><input type="number" min="0" step="1" data-i="${i}" data-k="gavetas" value="${k.gavetas}"></td>
+   <td class="o" id="rl${i}"></td><td class="o" id="ru${i}"></td><td class="o" id="rt${i}"></td>
+   <td><button class="x" data-del="${i}" title="Quitar">×</button> <button class="x" style="color:var(--acc)" data-dup="${i}" title="Duplicar">⧉</button></td></tr>`).join('')}
+  </tbody></table>`:'<div class="empty">Aún no hay gabinetes. Agrega el primero abajo.</div>'}
+  <div class="row" style="margin-top:12px">
+   <button class="b" id="addB">+ Gabinete bajo</button><button class="b" id="addA">+ Gabinete alto</button></div>
+  <p class="hint">Medidas en pulgadas. «Cant.» es cuántos gabinetes iguales hay. Bajo por defecto 31" de alto × 23 3/4" de fondo; alto 30" × 12" (cámbialo si el tuyo es distinto). Los frentes cubren todo el gabinete: puertas y gavetas se reparten el ancho y el alto.</p></div>`;
+  upG(c);
+}
+function upG(c){
+  c=c||calc();
+  S.cabs.forEach((k,i)=>{const r=c.rows[i];if(!r)return;$('rl'+i).textContent=f1(r.lf);$('ru'+i).textContent=$$(r.unit);$('rt'+i).textContent=$$(r.total)});
+  const nB=c.T.Bajo.count,nA=c.T.Alto.count;
+  $('kG').innerHTML=`<div class="kpi main"><small>COSTO TOTAL</small><b>${$$(c.costo)}</b></div>
+  <div class="kpi"><small>GABINETES BAJOS</small><b>${f1(nB)} · ${f1(c.T.Bajo.lf)} pies</b></div>
+  <div class="kpi"><small>GABINETES ALTOS</small><b>${f1(nA)} · ${f1(c.T.Alto.lf)} pies</b></div>
+  <div class="kpi"><small>TOTAL PIES LINEALES</small><b>${f1(c.lfT)}</b></div>
+  <div class="kpi"><small>COSTO POR PIE LINEAL</small><b>${$$(c.cpl)}</b></div>`;
+}
+function addCab(t){
+  const prev=[...S.cabs].reverse().find(x=>x.tipo===t);
+  S.cabs.push(prev?{...prev,id:rid(),nombre:''}:{id:rid(),tipo:t,nombre:'',cant:1,ancho:t==='Bajo'?30:30,alto:t==='Bajo'?31:30,fondo:t==='Bajo'?23.75:12,puertas:t==='Bajo'?2:2,gavetas:0});
+  save();viewGab();
+}
+
+/* ---- pestaña 2: costos ---- */
+function viewCos(){
+  const c=calc();
+  let h=`<div class="kpis" id="kC"></div><div class="card"><h2>Materiales y mano de obra (calculados de tus gabinetes)</h2>
+  <table><thead><tr><th>Concepto</th><th class="num">Cantidad</th><th class="num">A comprar</th><th>Unidad</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>`;
+  GRUPOS.forEach(g=>{h+=`<tr class="gh"><td colspan="5">${g}</td><td class="num" id="gt_${g.replace(/\W/g,'')}"></td></tr>`;
+   ITEMS.filter(i=>i[3]===g).forEach(([id,l,u])=>{h+=`<tr class="sup"><td>${l}</td><td class="o" id="cq_${id}"></td><td class="o" id="cb_${id}"></td><td>${u}</td><td><input type="number" step="0.01" min="0" data-p="${id}" value="${S.prices[id]}"></td><td class="o" id="ci_${id}"></td></tr>`})});
+  h+=`<tr class="gh"><td colspan="5">Gastos generales (luz, taller, desperdicio)</td><td class="num" id="ggt"></td></tr></tbody></table>
+  <p class="hint">Precios en ámbar = de referencia (tomados de tu hoja de Sky Tower). Cámbialos por los de tu suplidor. «A comprar» redondea las planchas hacia arriba.</p></div>
+  <div class="card"><details><summary>Parámetros de cálculo</summary><div class="row" style="margin-top:12px">
+  ${[['sheet','Pies² por plancha (4×8)'],['util','Aprovechamiento de plancha (%)'],['drH','Alto de frente de gaveta (pulg)'],['hFab','Horas de fabricación por gabinete'],['hFabG','Horas extra por gaveta'],['hIns','Horas de instalación por gabinete'],['gola','Perfil gola en bajos (1 = sí, 0 = no)'],['gg','Gastos generales (%)']].map(([k,l])=>`<label>${l}<input type="number" step="0.1" min="0" data-par="${k}" value="${S.par[k]}"></label>`).join('')}
+  </div><p class="hint">Cómo se calcula cada gabinete: caja de 19 mm (2 laterales, piso y 2 travesaños de 4" + fondo de 19 mm en bajos; 2 laterales, techo y piso + fondo de 1/4" en altos); gavetas con cajón de 19 mm y fondo de 1/4"; frentes de 19 mm; canto 2 mm con 10 % extra; bisagras 2 por puerta (3 si mide más de 34", 4 si más de 50"); 1 par de correderas por gaveta; 4 patas por bajo; gola solo en bajos.</p></details></div>`;
+  $('cos').innerHTML=h;upC(c);
+}
+function upC(c){
+  c=c||calc();
+  ITEMS.forEach(([id])=>{const q=c.tot.q[id]||0,sh=['p19c','p19f','p14'].includes(id);
+    $('cq_'+id).textContent=f1(q);$('cb_'+id).textContent=sh?Math.ceil(q-1e-9):'';$('ci_'+id).textContent=$$(q*n(S.prices[id]))});
+  GRUPOS.forEach(g=>$('gt_'+g.replace(/\W/g,'')).textContent=$$(c.g[g]));
+  $('ggt').textContent=$$(c.gg);
+  $('kC').innerHTML=`<div class="kpi main"><small>COSTO TOTAL</small><b>${$$(c.costo)}</b></div>`+GRUPOS.map(g=>`<div class="kpi"><small>${g.toUpperCase()}</small><b>${$$(c.g[g])}</b></div>`).join('')+`<div class="kpi"><small>GASTOS GENERALES</small><b>${$$(c.gg)}</b></div><div class="kpi"><small>COSTO / PIE LINEAL</small><b>${$$(c.cpl)}</b></div>`;
+}
+
+/* ---- pestaña 3: presupuesto ---- */
+function viewPre(){
+  $('pre').innerHTML=`<div id="pTop"></div>
+  <div class="card"><h2>Cobro por pie lineal</h2><div class="row">
+   <label>Precio por pie lineal · bajos ($)<input type="number" step="0.01" min="0" data-s="ppli" value="${S.ppli||''}"></label>
+   <label>Precio por pie lineal · altos ($)<input type="number" step="0.01" min="0" data-s="ppls" value="${S.ppls||''}"></label>
+   <label>Margen deseado (%)<input type="number" step="0.1" min="0" max="95" data-s="mdes" value="${S.mdes}"></label></div>
+   <p class="hint" id="sug"></p></div>
+  <div class="card"><h2>Extras</h2><div class="row">
+   <label>Tope / countertop ($)<input type="number" step="0.01" min="0" data-s="tope" value="${S.tope||''}"></label>
+   <label>Otros extras ($)<input type="number" step="0.01" min="0" data-s="extra" value="${S.extra||''}"></label>
+   <label>Descuento ($)<input type="number" step="0.01" min="0" data-s="desc" value="${S.desc||''}"></label>
+   <label>Impuesto (%)<input type="number" step="0.1" min="0" data-s="imp" value="${S.imp||''}"></label>
+   <label>Anticipo (%)<input type="number" step="1" min="0" max="100" data-s="ant" value="${S.ant}"></label></div>
+   <p class="hint">El tope y los extras se suman al total tal cual; si te cuestan dinero, el margen real mostrado no los descuenta.</p></div>
+  <div id="pRes"></div>
+  <div class="card"><h2>Copiar o respaldar</h2><div class="row"><button class="b" id="cp">Copiar presupuesto (texto)</button><button class="b ghost" id="cd">Copiar respaldo</button><button class="b ghost" id="ld">Cargar respaldo</button></div>
+  <textarea id="box" placeholder="Aquí aparece el texto. Para cargar un respaldo, pégalo aquí y pulsa «Cargar respaldo»."></textarea>
+  <p class="hint">Los datos se guardan en este navegador. Usa el respaldo para llevarlos a otro dispositivo.</p></div>`;
+  upP();
+  $('cp').onclick=()=>cop(texto());$('cd').onclick=()=>cop(JSON.stringify(S));
+  $('ld').onclick=()=>{try{S={...DEF,...JSON.parse($('box').value)};S.prices={...DEF.prices,...S.prices};S.par={...DEF.par,...S.par};save();viewAll()}catch(e){$('box').value='Respaldo no válido'}};
+}
+function upP(){
+  const c=calc(),B=c.T.Bajo,A=c.T.Alto,cl=c.gan>=0?'pos':'neg';
+  $('pTop').innerHTML=`<div class="kpis"><div class="kpi main"><small>TOTAL AL CLIENTE</small><b>${$$(c.total)}</b></div>
+  <div class="kpi"><small>PIES LINEALES</small><b>${f1(c.lfT)}</b></div>
+  <div class="kpi"><small>COSTO / PIE LINEAL</small><b>${$$(c.cpl)}</b></div>
+  <div class="kpi"><small>COBRO PROMEDIO / PIE</small><b>${$$(c.lfT?c.base/c.lfT:0)}</b></div>
+  <div class="kpi"><small>GANANCIA</small><b class="${cl}">${$$(c.gan)}</b></div>
+  <div class="kpi"><small>MARGEN REAL</small><b class="${cl}">${pct(c.mar)}</b></div></div>`;
+  $('sug').innerHTML=c.lfT?`Costo por pie lineal (con gastos generales): <b>bajos ${$$(B.cpl)}</b> · <b>altos ${$$(A.cpl)}</b>. Para un margen de ${n(S.mdes)}% cobra <b>${$$(B.sug)}</b> por pie en bajos y <b>${$$(A.sug)}</b> en altos. <a href="#" id="us">Usar estos precios</a>`:'Primero agrega gabinetes en la pestaña 1.';
+  const us=$('us');if(us)us.onclick=e=>{e.preventDefault();S.ppli=Math.ceil(B.sug*100)/100;S.ppls=Math.ceil(A.sug*100)/100;save();viewPre()};
+  const tot=c.costo+Math.max(c.gan,0)||1,w=v=>(Math.max(v,0)/tot*100).toFixed(1)+'%',ant=c.total*n(S.ant)/100;
+  $('pRes').innerHTML=`<div class="card"><h2>Resumen del presupuesto${S.cliente?' — '+esc(S.cliente):''}</h2>
+  <div class="sum"><span>Bajos: ${f1(B.lf)} pies × ${$$(n(S.ppli))}</span><span>${$$(c.bB)}</span></div>
+  <div class="sum"><span>Altos: ${f1(A.lf)} pies × ${$$(n(S.ppls))}</span><span>${$$(c.bA)}</span></div>
+  ${n(S.tope)?`<div class="sum"><span>Tope</span><span>${$$(n(S.tope))}</span></div>`:''}
+  ${n(S.extra)?`<div class="sum"><span>Otros extras</span><span>${$$(n(S.extra))}</span></div>`:''}
+  ${n(S.desc)?`<div class="sum"><span>Descuento</span><span>−${$$(n(S.desc))}</span></div>`:''}
+  <div class="sum"><span>Subtotal</span><span>${$$(c.sub)}</span></div>
+  ${n(S.imp)?`<div class="sum"><span>Impuesto ${n(S.imp)}%</span><span>${$$(c.impV)}</span></div>`:''}
+  <div class="sum big"><span>TOTAL</span><span>${$$(c.total)}</span></div>
+  <div class="sum"><span>Anticipo ${n(S.ant)}%</span><span>${$$(ant)}</span></div>
+  <div class="sum"><span>Saldo</span><span>${$$(c.total-ant)}</span></div>
+  <div class="bar">${GRUPOS.map(g=>`<i style="width:${w(c.g[g])};background:${GCOL[g]}"></i>`).join('')}<i style="width:${w(c.gg)};background:#e0c38a"></i><i style="width:${w(c.gan)};background:#15803d"></i></div>
+  <div class="legend">${GRUPOS.map(g=>`<span style="--c:${GCOL[g]}">${g}</span>`).join('')}<span style="--c:#e0c38a">Gastos generales</span><span style="--c:#15803d">Ganancia</span></div></div>`;
+}
+function texto(){const c=calc(),B=c.T.Bajo,A=c.T.Alto;
+ return `PRESUPUESTO${S.cliente?' - '+S.cliente:''}\nBajos: ${f1(B.lf)} pies lineales x ${$$(n(S.ppli))} = ${$$(c.bB)}\nAltos: ${f1(A.lf)} pies lineales x ${$$(n(S.ppls))} = ${$$(c.bA)}\n`+(n(S.tope)?`Tope: ${$$(n(S.tope))}\n`:'')+(n(S.extra)?`Extras: ${$$(n(S.extra))}\n`:'')+(n(S.desc)?`Descuento: -${$$(n(S.desc))}\n`:'')+(n(S.imp)?`Impuesto ${n(S.imp)}%: ${$$(c.impV)}\n`:'')+`TOTAL: ${$$(c.total)}\nAnticipo ${n(S.ant)}%: ${$$(c.total*n(S.ant)/100)}`}
+async function cop(t){$('box').value=t;try{await navigator.clipboard.writeText(t)}catch(e){$('box').select()}}
+
+/* ---- eventos ---- */
+let cur='gab';
+function viewAll(){viewGab();viewCos();viewPre()}
+function show(t){cur=t;['gab','cos','pre'].forEach(x=>$(x).hidden=x!==t);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='gab')viewGab();if(t==='cos')viewCos();if(t==='pre')viewPre()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+  if(el.id==='cliente'){S.cliente=el.value;save();return}
+  if(d.k!==undefined){S.cabs[+d.i][d.k]=el.value;save();upG();return}
+  if(d.p){S.prices[d.p]=el.value;save();upC();return}
+  if(d.par){S.par[d.par]=n(el.value);save();upC();return}
+  if(d.s){S[d.s]=el.value;save();upP()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.k==='tipo'){S.cabs[+el.dataset.i].tipo=el.value;save();viewGab()}});
+document.addEventListener('click',e=>{const d=e.target.dataset;
+  if(d.del!==undefined){S.cabs.splice(+d.del,1);save();viewGab()}
+  if(d.dup!==undefined){const k=S.cabs[+d.dup];S.cabs.splice(+d.dup+1,0,{...k,id:rid()});save();viewGab()}
+  if(e.target.id==='addB')addCab('Bajo');if(e.target.id==='addA')addCab('Alto')});
+viewAll();
+</script>
+</body>
+</html>
